@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="23605" systemVersion="24A5000" minimumToolsVersion="Automatic" sourceLanguage="Swift" userDefinedModelVersionIdentifier="" usesCloudKit="YES">
+    <entity name="CalendarEvent" representedClassName="CalendarEvent" syncable="YES" codeGenerationType="none">
+        <attribute name="attendeesData" optional="YES" attributeType="Binary"/>
+        <attribute name="endDate" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="isAllDay" optional="YES" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="NO"/>
+        <attribute name="notes" optional="YES" attributeType="String" defaultValueString=""/>
+        <attribute name="startDate" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="title" optional="YES" attributeType="String" defaultValueString=""/>
+        <relationship name="village" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Village" inverseName="eventSet" inverseEntity="Village"/>
+    </entity>
+    <entity name="CareRequest" representedClassName="CareRequest" syncable="YES" codeGenerationType="none">
+        <attribute name="endDate" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="name" optional="YES" attributeType="String" defaultValueString=""/>
+        <attribute name="notes" optional="YES" attributeType="String" defaultValueString=""/>
+        <attribute name="sentAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="startDate" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="updatedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <relationship name="messageSet" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="RequestMessage" inverseName="request" inverseEntity="RequestMessage"/>
+        <relationship name="responseSet" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="RequestResponse" inverseName="request" inverseEntity="RequestResponse"/>
+        <relationship name="village" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Village" inverseName="requestSet" inverseEntity="Village"/>
+    </entity>
+    <entity name="ParentProfile" representedClassName="ParentProfile" syncable="YES" codeGenerationType="none">
+        <attribute name="imageData" optional="YES" attributeType="Binary" allowsExternalBinaryDataStorage="YES"/>
+        <attribute name="isActive" optional="YES" attributeType="Boolean" defaultValueString="YES" usesScalarValueType="NO"/>
+        <attribute name="name" optional="YES" attributeType="String" defaultValueString=""/>
+        <relationship name="village" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Village" inverseName="parentSet" inverseEntity="Village"/>
+    </entity>
+    <entity name="RequestMessage" representedClassName="RequestMessage" syncable="YES" codeGenerationType="none">
+        <attribute name="senderName" optional="YES" attributeType="String" defaultValueString=""/>
+        <attribute name="senderRoleRaw" optional="YES" attributeType="String" defaultValueString="parent"/>
+        <attribute name="sentAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="text" optional="YES" attributeType="String" defaultValueString=""/>
+        <attribute name="uuid" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <relationship name="request" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="CareRequest" inverseName="messageSet" inverseEntity="CareRequest"/>
+    </entity>
+    <entity name="RequestResponse" representedClassName="RequestResponse" syncable="YES" codeGenerationType="none">
+        <attribute name="memberName" optional="YES" attributeType="String" defaultValueString=""/>
+        <attribute name="statusRaw" optional="YES" attributeType="String" defaultValueString="pending"/>
+        <attribute name="uuid" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <relationship name="request" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="CareRequest" inverseName="responseSet" inverseEntity="CareRequest"/>
+    </entity>
+    <entity name="Village" representedClassName="Village" syncable="YES" codeGenerationType="none">
+        <attribute name="createdAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <relationship name="eventSet" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="CalendarEvent" inverseName="village" inverseEntity="CalendarEvent"/>
+        <relationship name="memberSet" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="VillageMember" inverseName="village" inverseEntity="VillageMember"/>
+        <relationship name="parentSet" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="ParentProfile" inverseName="village" inverseEntity="ParentProfile"/>
+        <relationship name="requestSet" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="CareRequest" inverseName="village" inverseEntity="CareRequest"/>
+    </entity>
+    <entity name="VillageMember" representedClassName="VillageMember" syncable="YES" codeGenerationType="none">
+        <attribute name="hoursGiven" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="NO"/>
+        <attribute name="imageData" optional="YES" attributeType="Binary" allowsExternalBinaryDataStorage="YES"/>
+        <attribute name="isActive" optional="YES" attributeType="Boolean" defaultValueString="YES" usesScalarValueType="NO"/>
+        <attribute name="name" optional="YES" attributeType="String" defaultValueString=""/>
+        <relationship name="village" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Village" inverseName="memberSet" inverseEntity="Village"/>
+    </entity>
+</model>
