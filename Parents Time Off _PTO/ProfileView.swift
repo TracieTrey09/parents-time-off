@@ -370,7 +370,7 @@ struct ProfileView: View {
         switch role {
         case .parent:
             // The parent owns the village, so deleting their data deletes all of it.
-            context.delete(Village.current(in: context))
+            deleteEverythingOwnedByParent()
             PersistenceController.shared.saveIfNeeded()
             finishDeletion()
 
@@ -405,6 +405,20 @@ struct ProfileView: View {
                     errorMessage = "Your data was removed, but leaving the village didn't finish. Check your connection and choose Delete My Data again."
                 }
                 isLeaving = false
+            }
+        }
+    }
+
+    /// Deletes every record in the parent's own store, not only what hangs off the
+    /// village, so nothing (such as a person left over from older data) survives.
+    private func deleteEverythingOwnedByParent() {
+        let stores = context.privateStore.map { [$0] }
+        let entityNames = context.persistentStoreCoordinator?.managedObjectModel.entitiesByName.keys ?? [String: NSEntityDescription]().keys
+        for name in entityNames {
+            let fetch = NSFetchRequest<NSManagedObject>(entityName: name)
+            fetch.affectedStores = stores
+            for object in (try? context.fetch(fetch)) ?? [] {
+                context.delete(object)
             }
         }
     }
