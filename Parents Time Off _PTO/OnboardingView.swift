@@ -22,7 +22,7 @@ enum AppGuide {
                 GuidePage(
                     systemImage: "figure.2.circle",
                     title: "Your village gets your requests",
-                    text: "Add or remove the people you trust in the Village tab at any time. Every PTO request you send goes to everyone in your village."
+                    text: "Invite the people you trust from the Village tab at any time. Every PTO request you send goes to everyone in your village, and they answer on their own phone."
                 ),
                 GuidePage(
                     systemImage: "clock.badge.checkmark",
@@ -340,8 +340,19 @@ struct OnboardingView: View {
 
     private var villageStep: some View {
         VStack(spacing: 20) {
-            title("Build your village")
-            subtitle("Add the people who'll receive your PTO requests. You can add or remove people any time in the Village tab.")
+            title("Invite your village")
+            subtitle("Send an invitation to the people you trust. When they join, they can see your requests, respond to them, give hours and message you.")
+
+            inviteButton
+
+            // Invitations are the main way in; adding a name here is for people
+            // who aren't on the app yet.
+            Text("Or add people by name")
+                .font(.headline)
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 8)
+                .accessibilityAddTraits(.isHeader)
 
             VStack(spacing: 0) {
                 ForEach(villageNames, id: \.self) { villageName in
@@ -372,6 +383,35 @@ struct OnboardingView: View {
             // Add people straight from the phone's contacts.
             ChooseFromContactsButton(onPick: addContacts)
                 .foregroundStyle(.white)
+
+            Text("You can skip this and invite people later in the Village tab.")
+                .font(.footnote)
+                .foregroundStyle(.white.opacity(0.8))
+                .multilineTextAlignment(.center)
+        }
+    }
+
+    /// Opens the share sheet so the parent can send an invitation link. Needs iCloud.
+    @ViewBuilder
+    private var inviteButton: some View {
+        let persistence = PersistenceController.shared
+        if persistence.canShare {
+            ShareLink(
+                item: VillageInvite(existingShare: persistence.existingShare(for: Village.current(in: context))),
+                preview: SharePreview("Join my village on Parents Time Off")
+            ) {
+                Label("Send an Invitation", systemImage: "person.badge.plus")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .tint(.white)
+            .foregroundStyle(.indigo)
+        } else {
+            Text("Sign in to iCloud in Settings to invite people. You can still add them by name below.")
+                .font(.subheadline)
+                .foregroundStyle(.white.opacity(0.9))
+                .multilineTextAlignment(.center)
         }
     }
 
