@@ -20,6 +20,10 @@ extension Color {
     /// Text on the white onboarding buttons.
     static let brandOnWhite = brandPlum
 
+    /// The accent for buttons and links: the logo's plum, lightened in dark mode so
+    /// it stays readable. It comes from the AccentColor asset.
+    static let brandAccent = Color("AccentColor")
+
     // Slightly deeper teal and orange for small text, so it stays readable on
     // white and cream. The exact logo colors are used for shapes and icons.
     static let brandTealText = Color(red: 0.04, green: 0.42, blue: 0.43)
@@ -45,7 +49,7 @@ extension View {
     /// Plum as the accent for buttons and links inside a screen. (The tab bar
     /// itself is tinted orange.)
     func brandScreen() -> some View {
-        tint(Color.brandPlum)
+        tint(Color.brandAccent)
     }
 
     /// Puts a list or form on the logo's cream (a deep neutral in dark mode)

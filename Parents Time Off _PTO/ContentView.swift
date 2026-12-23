@@ -28,7 +28,7 @@ struct ContentView: View {
             }
         }
         // The logo's plum is the accent color for buttons, links and selection.
-        .tint(Color.brandPlum)
+        .tint(Color.brandAccent)
         .overlay {
             if showSplash {
                 SplashView()

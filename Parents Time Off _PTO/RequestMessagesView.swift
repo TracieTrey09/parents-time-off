@@ -94,6 +94,7 @@ struct RequestMessagesView: View {
                 }
                 // Start at the newest message.
                 .defaultScrollAnchor(.bottom)
+                .background(Color("ScreenBackground"))
 
                 composer
             }
