@@ -440,6 +440,8 @@ private struct RequestEditorView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save", action: save)
+                        .fontWeight(.semibold)
+                        .foregroundStyle(Color.primary)
                         .disabled(!canSave)
                 }
             }

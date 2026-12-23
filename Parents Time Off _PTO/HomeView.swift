@@ -518,6 +518,8 @@ struct EventEditorView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save", action: save)
+                        .fontWeight(.semibold)
+                        .foregroundStyle(Color.primary)
                         .disabled(!canSave)
                 }
             }
