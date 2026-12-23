@@ -224,6 +224,10 @@ struct ProfileView: View {
         Section {
             Button(action: save) {
                 Text("Save Changes")
+                    .fontWeight(.semibold)
+                    // White on the plum button when there's something to save; dark
+                    // when it's not available, so it's still easy to read.
+                    .foregroundStyle(canSave ? Color.white : Color.primary)
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
