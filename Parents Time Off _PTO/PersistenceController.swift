@@ -51,6 +51,20 @@ final class PersistenceController {
     static let privateStoreFile = "Village.sqlite"
     static let sharedStoreFile = "Village-shared.sqlite"
 
+    /// The data model from Village.xcdatamodeld. It's loaded from the bundle this
+    /// code lives in rather than the main bundle, because Xcode previews run the
+    /// app from a different main bundle and wouldn't find it there.
+    private static let model: NSManagedObjectModel = {
+        let bundle = Bundle(for: PersistenceController.self)
+        guard
+            let url = bundle.url(forResource: "Village", withExtension: "momd"),
+            let model = NSManagedObjectModel(contentsOf: url)
+        else {
+            fatalError("Couldn't load the Village data model")
+        }
+        return model
+    }()
+
     let container: NSPersistentCloudKitContainer
 
     /// Pending autosave, so a burst of edits becomes one save.
@@ -68,7 +82,7 @@ final class PersistenceController {
         // entities) so existing data migrates automatically and the CloudKit schema
         // stays compatible. Deploy the schema changes in the CloudKit Dashboard
         // before shipping the update.
-        container = NSPersistentCloudKitContainer(name: "Village")
+        container = NSPersistentCloudKitContainer(name: "Village", managedObjectModel: Self.model)
 
         let privateDescription = Self.makeDescription(file: Self.privateStoreFile, inMemory: inMemory)
         var descriptions = [privateDescription]

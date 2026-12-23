@@ -101,6 +101,7 @@ private struct ParentRequestsView: View {
                 requestsSection("My Requests", currentRequests, allowDelete: false)
                 requestsSection("Past & Cancelled", pastRequests, allowDelete: true)
             }
+            .brandListBackground()
             .navigationTitle("PTO Requests")
             .sheet(isPresented: Binding(
                 get: { requestBeingEdited != nil },
@@ -156,7 +157,7 @@ private struct ParentRequestsView: View {
                         systemImage: "exclamationmark.triangle"
                     )
                     .font(.footnote)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Color.brandOrangeText)
                 }
             }
 
@@ -167,7 +168,7 @@ private struct ParentRequestsView: View {
                     systemImage: "calendar.badge.exclamationmark"
                 )
                 .font(.footnote)
-                .foregroundStyle(.orange)
+                .foregroundStyle(Color.brandOrangeText)
             }
 
             HStack(spacing: 12) {
@@ -352,9 +353,9 @@ private struct SentRequestCard: View {
 
     private var statusColor: Color {
         switch request.status {
-        case .accepted, .completed: .green
+        case .accepted, .completed: Color.brandTealText
         case .declined: .red
-        case .pending: .orange
+        case .pending: Color.brandOrangeText
         case .cancelled, .expired: .secondary
         }
     }
@@ -425,12 +426,13 @@ private struct RequestEditorView: View {
                             systemImage: "calendar.badge.exclamationmark"
                         )
                         .font(.footnote)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Color.brandOrangeText)
                     }
                 } footer: {
                     Text("Saving sends the updated request to your village again and clears earlier responses.")
                 }
             }
+            .brandListBackground()
             .navigationTitle("Edit Request")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -512,6 +514,7 @@ private struct VillageRequestsView: View {
                     requestsSection("Past & Cancelled", pastRequests)
                 }
             }
+            .brandListBackground()
             .navigationTitle("PTO Requests")
         }
     }
@@ -609,7 +612,7 @@ private struct IncomingRequestCard: View {
                 if request.isActive, let taken = takenByOthers {
                     Text("Accepted by \(taken)")
                         .font(.footnote)
-                        .foregroundStyle(.green)
+                        .foregroundStyle(Color.brandTealText)
                 }
 
                 // Heads-up before they double-book themselves.
@@ -620,7 +623,7 @@ private struct IncomingRequestCard: View {
                         systemImage: "calendar.badge.exclamationmark"
                     )
                     .font(.footnote)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Color.brandOrangeText)
                 }
             }
             .accessibilityElement(children: .combine)
@@ -686,7 +689,7 @@ private extension RSVPStatus {
     var color: Color {
         switch self {
         case .pending, .cancelled: .secondary
-        case .accepted: .green
+        case .accepted: Color.brandTealText
         case .declined: .red
         }
     }

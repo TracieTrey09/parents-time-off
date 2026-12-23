@@ -126,10 +126,10 @@ struct MonthCalendarView: View {
     @ViewBuilder private var legendItems: some View {
         Label("Event", systemImage: "circle.fill")
             .foregroundStyle(.secondary)
-            .labelStyle(LegendLabelStyle(color: .blue))
+            .labelStyle(LegendLabelStyle(color: .brandTeal))
         Label("Accepted request", systemImage: "circle.fill")
             .foregroundStyle(.secondary)
-            .labelStyle(LegendLabelStyle(color: .green))
+            .labelStyle(LegendLabelStyle(color: .brandOrange))
     }
 
     // MARK: - Days
@@ -159,10 +159,10 @@ struct MonthCalendarView: View {
                 // One dot per kind of thing on this day.
                 HStack(spacing: 3) {
                     if hasEvent {
-                        Circle().fill(.blue).frame(width: 5, height: 5)
+                        Circle().fill(Color.brandTeal).frame(width: 5, height: 5)
                     }
                     if hasRequest {
-                        Circle().fill(.green).frame(width: 5, height: 5)
+                        Circle().fill(Color.brandOrange).frame(width: 5, height: 5)
                     }
                 }
                 .frame(height: 5)

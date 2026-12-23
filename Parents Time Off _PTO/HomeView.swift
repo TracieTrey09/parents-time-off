@@ -113,6 +113,7 @@ struct HomeView: View {
                     agendaSections
                 }
             }
+            .brandListBackground()
             .navigationTitle("Home")
             // Keep reminders in step with accepted requests, and with the
             // notifications switch on the Profile tab.
@@ -300,7 +301,7 @@ private struct AddToCalendarActions: ViewModifier {
         content
             .swipeActions(edge: .leading) {
                 Button("Add to Calendar", systemImage: "calendar.badge.plus", action: action)
-                    .tint(.blue)
+                    .tint(Color.accentColor)
             }
             .contextMenu {
                 Button("Add to Calendar", systemImage: "calendar.badge.plus", action: action)
@@ -393,7 +394,7 @@ private struct AcceptedRequestRow: View {
 
             Text("Accepted by \(request.acceptedNames.formatted(.list(type: .and)))")
                 .font(.footnote)
-                .foregroundStyle(.green)
+                .foregroundStyle(Color.brandTealText)
 
             if !request.notes.isEmpty {
                 Text(request.notes)
@@ -508,6 +509,7 @@ struct EventEditorView: View {
                     }
                 }
             }
+            .brandListBackground()
             .navigationTitle(event == nil ? "New Event" : "Edit Event")
             .navigationBarTitleDisplayModeInline()
             .toolbar {
@@ -604,7 +606,7 @@ struct AttendeeRow: View {
             Button("Accept", systemImage: "checkmark.circle.fill") {
                 setStatus(status == .accepted ? .pending : .accepted)
             }
-            .foregroundStyle(status == .accepted ? .green : .secondary)
+            .foregroundStyle(status == .accepted ? Color.brandTealText : Color.secondary)
             .disabled(!canAccept)
             .accessibilityHint(canAccept ? "" : lockedHint)
 
@@ -624,7 +626,7 @@ struct AttendeeRow: View {
     private var statusColor: Color {
         switch status {
         case .pending, .cancelled: .secondary
-        case .accepted: .green
+        case .accepted: Color.brandTealText
         case .declined: .red
         }
     }

@@ -189,12 +189,9 @@ struct OnboardingView: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(
-                colors: [.purple, .blue],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .ignoresSafeArea()
+            Rectangle()
+                .fill(.ember)
+                .ignoresSafeArea()
             .accessibilityHidden(true)
 
             VStack(spacing: 0) {
@@ -406,7 +403,7 @@ struct OnboardingView: View {
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
             .tint(.white)
-            .foregroundStyle(.indigo)
+            .foregroundStyle(Color.brandOnWhite)
         } else {
             Text("Sign in to iCloud in Settings to invite people. You can still add them by name below.")
                 .font(.subheadline)
@@ -479,7 +476,7 @@ struct OnboardingView: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(.white)
-                    .foregroundStyle(.indigo)
+                    .foregroundStyle(Color.brandOnWhite)
 
                     Button(action: maybeLater) {
                         Text("Maybe Later")
@@ -506,7 +503,7 @@ struct OnboardingView: View {
                     .buttonStyle(.borderedProminent)
                     // A clearly visible, dimmed look when it isn't available yet.
                     .tint(canContinue ? .white : .white.opacity(0.3))
-                    .foregroundStyle(canContinue ? Color.indigo : Color.white)
+                    .foregroundStyle(canContinue ? Color.brandOnWhite : Color.white)
                     .disabled(!canContinue)
                 }
             }

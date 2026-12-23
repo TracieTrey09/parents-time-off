@@ -1,5 +1,8 @@
 import SwiftUI
 import CoreData
+#if os(iOS)
+import UIKit
+#endif
 
 @main struct MyApp: App {
     private let persistence = PersistenceController.shared
@@ -13,6 +16,7 @@ import CoreData
     init() {
         // Lets notification banners show while the app is open.
         NotificationManager.shared.configure()
+
     }
 
     var body: some Scene {

@@ -119,6 +119,7 @@ struct ProfileView: View {
                  ? "This deletes your whole village: its people, requests, messages, hours and calendar events. It can't be undone."
                  : "This removes you from the village, along with your responses, messages and the hours you gave. It can't be undone.")
         }
+        .brandListBackground()
         .navigationTitle("Profile")
         .onAppear(perform: loadDraft)
         .onChange(of: draftRole) { loadFields() }
@@ -230,7 +231,7 @@ struct ProfileView: View {
 
             if showSavedMessage {
                 Label("Changes saved", systemImage: "checkmark.circle.fill")
-                    .foregroundStyle(.green)
+                    .foregroundStyle(Color.brandTealText)
                     .frame(maxWidth: .infinity)
             }
         }

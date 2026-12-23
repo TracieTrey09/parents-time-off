@@ -13,6 +13,8 @@ struct ContentView: View {
     @FetchRequest(sortDescriptors: []) private var requests: FetchedResults<CareRequest>
     @FetchRequest(sortDescriptors: []) private var parentProfiles: FetchedResults<ParentProfile>
     @Environment(\.managedObjectContext) private var context
+    /// The splash shows for a moment when the app opens.
+    @State private var showSplash = true
     private let dataChanges = DataChanges.shared
     private let membership = VillageMembership.shared
 
@@ -24,6 +26,18 @@ struct ContentView: View {
             } else {
                 OnboardingView()
             }
+        }
+        // The logo's plum is the accent color for buttons, links and selection.
+        .tint(Color.brandPlum)
+        .overlay {
+            if showSplash {
+                SplashView()
+                    .transition(.opacity)
+            }
+        }
+        .task {
+            try? await Task.sleep(for: .seconds(1.2))
+            withAnimation(.easeOut(duration: 0.4)) { showSplash = false }
         }
         // Notice if the parent removed this person from the village.
         .onAppear { membership.checkStillMember(in: context) }
@@ -76,28 +90,30 @@ struct ContentView: View {
     private var mainTabs: some View {
         TabView {
             Tab("Home", systemImage: "house") {
-                HomeView()
+                HomeView().brandScreen()
             }
 
             Tab("Requests", systemImage: "clock.badge.checkmark") {
-                RequestsView()
+                RequestsView().brandScreen()
             }
             .badge(unreadMessageCount)
 
             Tab("Balance", systemImage: "circle.hexagonpath") {
-                BalanceView()
+                BalanceView().brandScreen()
             }
 
             Tab("Village", systemImage: "figure.2.circle") {
-                VillageView()
+                VillageView().brandScreen()
             }
 
             Tab("Profile", systemImage: "person.crop.circle") {
                 NavigationStack {
-                    ProfileView()
+                    ProfileView().brandScreen()
                 }
             }
         }
+        // The tab icons use the logo's orange.
+        .tint(Color.brandOrange)
     }
 }
 
