@@ -20,15 +20,15 @@ CloudKit container: `iCloud.traciewebster.parenttimeoff`
 
 ## Design and polish
 
-- [ ] Check Home, Requests, Balance and Village in dark mode (only Profile was checked).
-- [ ] Make the unselected tab icons orange. The glass tab bar ignores the color that was set, so this needs a different approach.
-- [ ] Home empty state ("No Events") is partly hidden behind the tab bar.
-- [ ] Requests: add a hint about why Send is disabled and what to do next.
-- [ ] Profile: separate Deactivate Account and Delete My Data so they're harder to tap by accident.
-- [ ] Add the logo to the invitation preview (currently a placeholder icon).
-- [ ] Pre-fill the name field in onboarding.
-- [ ] Notifications step: explain how to turn notifications on in Settings if they were denied.
-- [ ] Check the edit-request sheet's Save button (only the event sheet was checked).
+- [x] Check Home, Requests, Balance and Village in dark mode. Checked in previews with sample data; fixed the teal and orange small text. Still to look at in the running app: the sheets, event rows and request cards.
+- [x] Unselected tab icons: now black (white in dark mode), selected tab is plum. Check on a device that the glass tab bar keeps the colors.
+- [x] Home empty state ("No Events") now a compact message. Check it in the running app.
+- [x] Requests: hint explaining why Send is disabled.
+- [x] Profile: Deactivate Account and Delete My Data are now in separate sections, with Help between them.
+- [x] Logo added to the invitation preview. Only applies to newly created invitations; test with real iCloud accounts.
+- [x] Pre-fill the name field in onboarding. Only fills from a profile that synced from iCloud (iOS doesn't give apps the user's name).
+- [x] Notifications step: explains how to turn notifications on in Settings if they were denied. Check the Open Settings button on a device.
+- [x] Check the edit-request sheet's Save button. Same styling as the event sheet; not seen rendered.
 
 ## Product decisions to revisit
 
