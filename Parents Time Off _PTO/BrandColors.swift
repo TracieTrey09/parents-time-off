@@ -11,23 +11,21 @@ extension Color {
     static let emberMiddle = Color(red: 0.14, green: 0.08, blue: 0.10)
     static let emberEnd = Color(red: 0.29, green: 0.17, blue: 0.08)
 
-    // The four logo colors: cream #FFF4E6, orange #E8590C, teal #0F8B8D, plum #8E1C6B.
-    static let brandCream = Color(red: 1.0, green: 0.957, blue: 0.902)
-    static let brandOrange = Color(red: 0.910, green: 0.349, blue: 0.047)
-    static let brandTeal = Color(red: 0.059, green: 0.545, blue: 0.553)
-    static let brandPlum = Color(red: 0.557, green: 0.110, blue: 0.420)
+    // The four logo colors live in the asset catalog, and Xcode generates
+    // Color.brandCream, .brandOrange, .brandTeal and .brandPlum from them:
+    // cream #FFF4E6, orange #E8590C, teal #0F8B8D, plum #8E1C6B.
 
     /// Text on the white onboarding buttons.
-    static let brandOnWhite = brandPlum
+    static let brandOnWhite = Color.brandPlum
 
     /// The accent for buttons and links: the logo's plum, lightened in dark mode so
     /// it stays readable. It comes from the AccentColor asset.
     static let brandAccent = Color("AccentColor")
 
-    // Slightly deeper teal and orange for small text, so it stays readable on
-    // white and cream. The exact logo colors are used for shapes and icons.
-    static let brandTealText = Color(red: 0.04, green: 0.42, blue: 0.43)
-    static let brandOrangeText = Color(red: 0.76, green: 0.25, blue: 0.05)
+    // Color.brandTealText and .brandOrangeText are also generated from the asset
+    // catalog. They're a deeper teal and orange for small text, so it stays
+    // readable on white and cream, and lighter in dark mode. The exact logo colors
+    // are used for shapes and icons.
 }
 
 extension ShapeStyle where Self == LinearGradient {
