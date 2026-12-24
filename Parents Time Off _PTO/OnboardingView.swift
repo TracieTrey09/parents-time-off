@@ -154,6 +154,10 @@ struct OnboardingView: View {
     @State private var newVillageName = ""
     /// Photos for village people picked from contacts, by name.
     @State private var villagePhotos: [String: Data] = [:]
+    /// Set when the system refused notification permission, so the last step can
+    /// explain how to turn them on in Settings.
+    @State private var notificationsDenied = false
+    @Environment(\.openURL) private var openURL
 
     /// People who joined by invitation are village members.
     private var chosenRole: UserRole { joinedViaInvite ? .villageMember : (selectedRole ?? .parent) }
@@ -165,6 +169,20 @@ struct OnboardingView: View {
     }
     private var guidePages: [GuidePage] { AppGuide.pages(for: chosenRole) }
     private var trimmedName: String { name.trimmingCharacters(in: .whitespaces) }
+
+    /// The name from a profile that already synced from iCloud (a reinstall or a
+    /// new device). Only for parents: a member's store can hold the parent's profile.
+    private var savedName: String {
+        guard chosenRole == .parent else { return "" }
+        return (parentProfiles.first?.name ?? "").trimmingCharacters(in: .whitespaces)
+    }
+
+    /// Pre-fills the name field, without overwriting anything already typed.
+    private func prefillName() {
+        if trimmedName.isEmpty && !savedName.isEmpty {
+            name = savedName
+        }
+    }
 
     private var steps: [Step] {
         var steps: [Step] = joinedViaInvite ? [.welcome, .profile] : [.welcome, .userType, .profile]
@@ -334,6 +352,9 @@ struct OnboardingView: View {
                 .accessibilityElement(children: .combine)
             }
         }
+        .onAppear(perform: prefillName)
+        // The profile can arrive from iCloud after this step appears.
+        .onChange(of: savedName) { prefillName() }
     }
 
     private var villageStep: some View {
@@ -434,6 +455,18 @@ struct OnboardingView: View {
 
             title("Stay in the loop")
             subtitle("Turn on notifications to hear about new PTO requests, responses and messages, plus reminders before accepted requests. You can change this later in your profile.")
+
+            if notificationsDenied {
+                Label(
+                    "Notifications are turned off for this app. To turn them on, open Settings, tap Notifications, and switch on Allow Notifications.",
+                    systemImage: "exclamationmark.circle"
+                )
+                .font(.callout)
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.leading)
+                .padding()
+                .background(.white.opacity(0.2), in: .rect(cornerRadius: 14))
+            }
         }
     }
 
@@ -471,8 +504,9 @@ struct OnboardingView: View {
 
             if step == .notifications {
                 VStack(spacing: 12) {
-                    Button(action: turnOnNotifications) {
-                        Text("Turn On Notifications")
+                    // After a refusal the system won't ask again, so send them to Settings.
+                    Button(action: notificationsDenied ? openSettings : turnOnNotifications) {
+                        Text(notificationsDenied ? "Open Settings" : "Turn On Notifications")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
@@ -480,7 +514,7 @@ struct OnboardingView: View {
                     .foregroundStyle(Color.brandOnWhite)
 
                     Button(action: maybeLater) {
-                        Text("Maybe Later")
+                        Text(notificationsDenied ? "Continue Without Notifications" : "Maybe Later")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered)
@@ -556,9 +590,22 @@ struct OnboardingView: View {
     private func turnOnNotifications() {
         notificationsEnabled = true
         Task {
-            await NotificationManager.shared.requestAuthorization()
-            finish()
+            if await NotificationManager.shared.requestAuthorization() {
+                finish()
+            } else {
+                // Denied now or earlier. Stay here and explain how to fix it.
+                notificationsEnabled = false
+                notificationsDenied = true
+            }
         }
+    }
+
+    private func openSettings() {
+        #if canImport(UIKit)
+        if let url = URL(string: UIApplication.openSettingsURLString) {
+            openURL(url)
+        }
+        #endif
     }
 
     private func maybeLater() {
