@@ -12,9 +12,9 @@ CloudKit container: `iCloud.traciewebster.parenttimeoff`
   - [ ] push notifications
   - [ ] a member leaving (Delete My Data)
   - [ ] the parent removing a member
-- [ ] **Host the privacy policy at a public URL** and review the in-app text first.
+- [ ] **Host the privacy policy at a public URL** and review the in-app text first. Still missing from the text: a contact (email), how long data is kept, and a line that the app isn't directed at children. Have the final wording reviewed, and keep the hosted copy identical to the in-app one.
 - [ ] **Set up App Store Connect:** app record, App Privacy answers, age rating, category, description, keywords, support URL, screenshots.
-- [ ] **Write reviewer notes** explaining how to try both roles (roles come from invitations). A demo mode or a test invite link is safest.
+- [ ] **Write reviewer notes** explaining how to try both roles. Demo mode is built (Try a Demo on the first screen) and a draft is in `REVIEWER_NOTES.md`. Still to do: fill in the public URL and contact, and tap through the demo once.
 - [ ] **Archive, upload and run a TestFlight beta.** Raise the build number on every upload (currently 1.0, build 1).
 - [ ] Optional: set `ITSAppUsesNonExemptEncryption` to NO to skip the encryption question on each upload.
 
@@ -34,13 +34,16 @@ CloudKit container: `iCloud.traciewebster.parenttimeoff`
 
 - [ ] Remove the Parent / Village Member picker from onboarding so new users default to Parent (deferred).
 - [ ] Watch for "Sends to 1 in your village" appearing after Delete My Data. It couldn't be reproduced; Delete My Data now removes every record in the parent's store.
-- [ ] Decide on the deployment target (currently iOS 27.0) and whether to keep the macOS and visionOS targets. Only iPhone has been tested.
+- [ ] Confirm the deployment target and whether to keep the macOS and visionOS targets. It is now iOS 17.0 (was 27.0); it builds, and has been run on the iOS 18.6 and 27 simulators, but not on iOS 17. Only iPhone has been tested.
 
 ## Housekeeping
 
 - [ ] Push to GitHub. Remote `origin` is set to `https://github.com/TracieTrey09/parents-time-off.git`; you need to sign in first (personal access token with `repo` scope, or `gh auth login`).
 - [ ] Test larger text (Settings > Accessibility > Display & Text Size > Larger Text) on a real device for Requests, Village, Balance and Profile.
 - [ ] Test airplane mode, signed-out iCloud and first launch with no network.
+- [ ] Tap through the demo in the running app: Try a Demo, View as Village Member, View as Parent, Exit Demo. Afterward confirm real data, role and reminders are unchanged, and that the demo works while signed out of iCloud.
+- [ ] Dark mode in the running app: the event and request sheets, Home event rows and request cards (only the empty and previewed screens were checked).
+- [ ] Install an iOS 17 simulator runtime (Xcode > Settings > Components) and run the app on it, since the target is now 17.0.
 
 ## Done so far
 
