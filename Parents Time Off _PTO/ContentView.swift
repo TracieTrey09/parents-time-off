@@ -1,6 +1,9 @@
 import SwiftUI
 import CoreData
 import Playgrounds
+#if canImport(UIKit)
+import UIKit
+#endif
 
 /// The app's main screen. First launch shows onboarding; after that it's a
 /// five-tab bar, each tab showing an SF Symbol with its label underneath.
@@ -15,6 +18,8 @@ struct ContentView: View {
     @Environment(\.managedObjectContext) private var context
     /// The splash shows for a moment when the app opens.
     @State private var showSplash = true
+    @State private var selectedTab: AppTab = .home
+    @Environment(\.colorScheme) private var colorScheme
     private let dataChanges = DataChanges.shared
     private let membership = VillageMembership.shared
 
@@ -87,33 +92,74 @@ struct ContentView: View {
         }
     }
 
+    private enum AppTab: Hashable {
+        case home, requests, balance, village, profile
+    }
+
     private var mainTabs: some View {
-        TabView {
-            Tab("Home", systemImage: "house") {
+        TabView(selection: $selectedTab) {
+            Tab(value: AppTab.home) {
                 HomeView().brandScreen()
+            } label: {
+                tabLabel("Home", systemImage: "house", tab: .home)
             }
 
-            Tab("Requests", systemImage: "clock.badge.checkmark") {
+            Tab(value: AppTab.requests) {
                 RequestsView().brandScreen()
+            } label: {
+                tabLabel("Requests", systemImage: "clock.badge.checkmark", tab: .requests)
             }
             .badge(unreadMessageCount)
 
-            Tab("Balance", systemImage: "circle.hexagonpath") {
+            Tab(value: AppTab.balance) {
                 BalanceView().brandScreen()
+            } label: {
+                tabLabel("Balance", systemImage: "circle.hexagonpath", tab: .balance)
             }
 
-            Tab("Village", systemImage: "figure.2.circle") {
+            Tab(value: AppTab.village) {
                 VillageView().brandScreen()
+            } label: {
+                tabLabel("Village", systemImage: "figure.2.circle", tab: .village)
             }
 
-            Tab("Profile", systemImage: "person.crop.circle") {
+            Tab(value: AppTab.profile) {
                 NavigationStack {
                     ProfileView().brandScreen()
                 }
+            } label: {
+                tabLabel("Profile", systemImage: "person.crop.circle", tab: .profile)
             }
         }
-        // The tab icons use the logo's orange.
-        .tint(Color.brandOrange)
+        // The selected tab takes the plum accent from the tint above.
+    }
+
+    /// A tab's label. The selected tab's icon follows the accent; the others use a
+    /// pre-colored icon, because the glass tab bar ignores a color set on the bar
+    /// itself.
+    private func tabLabel(_ title: LocalizedStringKey, systemImage: String, tab: AppTab) -> some View {
+        Label {
+            Text(title)
+        } icon: {
+            if selectedTab == tab {
+                Image(systemName: systemImage)
+            } else {
+                unselectedIcon(systemImage)
+            }
+        }
+    }
+
+    /// An SF Symbol drawn in black, or white in dark mode where black would
+    /// vanish. `.alwaysOriginal` stops the tab bar from recoloring it.
+    private func unselectedIcon(_ systemImage: String) -> Image {
+        #if canImport(UIKit)
+        let color: UIColor = colorScheme == .dark ? .white : .black
+        if let image = UIImage(systemName: systemImage)?
+            .withTintColor(color, renderingMode: .alwaysOriginal) {
+            return Image(uiImage: image)
+        }
+        #endif
+        return Image(systemName: systemImage)
     }
 }
 

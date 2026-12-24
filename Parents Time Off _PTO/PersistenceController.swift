@@ -2,6 +2,9 @@ import CloudKit
 import CoreData
 import Foundation
 import Observation
+#if canImport(UIKit)
+import UIKit
+#endif
 
 /// Publishes whenever anything in the data changes.
 ///
@@ -229,6 +232,16 @@ final class PersistenceController {
         return (try? container.fetchShares(matching: [village.objectID]))?[village.objectID]
     }
 
+    /// The app logo, shrunk to a small image for the invitation preview.
+    private static func shareLogoData() -> Data? {
+        #if canImport(UIKit)
+        guard let png = UIImage(named: "AppLogo")?.pngData() else { return nil }
+        return ProfileImage.thumbnailData(from: png, maxPixel: 256)
+        #else
+        return nil
+        #endif
+    }
+
     /// The share for this app's village, created the first time it's needed.
     func prepareShare() async throws -> CKShare {
         let village = Village.current(in: container.viewContext)
@@ -243,6 +256,10 @@ final class PersistenceController {
             container.share([village], to: nil) { _, share, _, error in
                 if let share {
                     share[CKShare.SystemFieldKey.title] = "Join my village on Parents Time Off"
+                    // The logo shows in the invitation preview instead of a placeholder.
+                    if let logo = Self.shareLogoData() {
+                        share[CKShare.SystemFieldKey.thumbnailImageData] = logo
+                    }
                     continuation.resume(returning: share)
                 } else {
                     continuation.resume(throwing: error ?? CKError(.internalError))
