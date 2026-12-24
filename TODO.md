@@ -40,9 +40,10 @@ Deployment target: iOS 27.0 (decided; kept at 27.0)
 ## 4. Decisions
 
 - [x] Deployment target stays at iOS 27.0.
-- [ ] Decide whether to keep the macOS and visionOS targets. Only iPhone has been tested.
+- [x] macOS and visionOS dropped: the app now builds for iPhone and iPad only (Supported Platforms `iphoneos iphonesimulator`, device family 1,2). iPad hasn't been tested.
+- [ ] In Xcode, remove the stray "Parent Time Off.xcodeproj" entry that references the project itself (left from the nested copy; it still builds, but it can confuse archiving). Select it in the Project navigator, press Delete, and choose **Remove Reference** (not Move to Trash).
 - [ ] Watch for "Sends to 1 in your village" appearing after Delete My Data. It couldn't be reproduced; Delete My Data now removes every record in the parent's store.
-- [ ] Push to GitHub (skipped for now). Remote `origin` is `https://github.com/TracieTrey09/parents-time-off.git`; sign in first (personal access token with `repo` scope, or `gh auth login`), and check the repository exists.
+- [x] Pushed to GitHub (public): https://github.com/TracieTrey09/parents-time-off. Pushed through GitHub Desktop; command-line git is not signed in.
 
 ## Done so far
 
@@ -57,4 +58,6 @@ Deployment target: iOS 27.0 (decided; kept at 27.0)
 - Draft App Review notes (`REVIEWER_NOTES.md`)
 - Deployment target tried at iOS 17.0 (it built), then kept at iOS 27.0
 - Walkthrough on an iOS 27 simulator: onboarding, notifications-denied hint, demo (start, switch role, exit), privacy policy contact link
-- Off-white (#FDFDFE) background on the tab screens
+- Warm grey (#EFEDEC) background on the tab screens, so the white cards stand out
+- Pushed to GitHub
+- macOS and visionOS dropped (iPhone and iPad only)
