@@ -10,7 +10,6 @@
 		000000000000000000000120 /* Parent Time Off.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Parent Time Off.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		01C24FE230D9F11600000549 /* Parent Time Off.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Parent Time Off.entitlements"; sourceTree = "<group>"; };
 		01C24FE330D9F11800000549 /* Parent-Time-Off-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "Parent-Time-Off-Info.plist"; sourceTree = "<group>"; };
-		01C2513E30DCCB2800000549 /* Parent Time Off.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "Parent Time Off.xcodeproj"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -37,7 +36,6 @@
 				01C24FE230D9F11600000549 /* Parent Time Off.entitlements */,
 				000000000000000000000010 /* Parents Time Off _PTO */,
 				000000000000000000000020 /* Products */,
-				01CB40A730DCD10A005C870B /* Recovered References */,
 			);
 			sourceTree = "<group>";
 		};
@@ -47,21 +45,6 @@
 				000000000000000000000120 /* Parent Time Off.app */,
 			);
 			name = Products;
-			sourceTree = "<group>";
-		};
-		01C2514030DCCB2800000549 /* Products */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			name = Products;
-			sourceTree = "<group>";
-		};
-		01CB40A730DCD10A005C870B /* Recovered References */ = {
-			isa = PBXGroup;
-			children = (
-				01C2513E30DCCB2800000549 /* Parent Time Off.xcodeproj */,
-			);
-			name = "Recovered References";
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -112,12 +95,6 @@
 			preferredProjectObjectVersion = 90;
 			productRefGroup = 000000000000000000000020 /* Products */;
 			projectDirPath = "";
-			projectReferences = (
-				{
-					ProductGroup = 01C2514030DCCB2800000549 /* Products */;
-					ProjectRef = 01C2513E30DCCB2800000549 /* Parent Time Off.xcodeproj */;
-				},
-			);
 			projectRoot = "";
 			targets = (
 				000000000000000100000000 /* Parent Time Off */,
@@ -289,6 +266,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Parent-Time-Off-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Parents Time Off";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCalendarsWriteOnlyAccessUsageDescription = "Adds the events and accepted PTO requests you choose to your calendar.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
@@ -333,6 +311,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Parent-Time-Off-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Parents Time Off";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCalendarsWriteOnlyAccessUsageDescription = "Adds the events and accepted PTO requests you choose to your calendar.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
