@@ -2,9 +2,9 @@ import SwiftUI
 
 /// The app's privacy policy, readable from the Profile tab.
 ///
-/// This text describes what the app does today and what it will do once iCloud
-/// syncing is on. Have it reviewed, keep it in step with the app, and also host
-/// it at a public web address, since App Store Connect asks for one.
+/// This text describes what the app does today. Have it reviewed, keep it in step
+/// with the app, and also host it at a public web address, since App Store
+/// Connect asks for one.
 struct PrivacyPolicyView: View {
     @Environment(\.dismiss) private var dismiss
 
@@ -37,9 +37,20 @@ struct PrivacyPolicyView: View {
                     section(
                         "Where it's stored",
                         """
-                        Your data is stored on your device. When iCloud syncing is on, it's also \
-                        stored in your iCloud account and shared only with the people you invite \
-                        to your village. We don't run our own servers and can't see your data.
+                        Your data is stored on your device and, when you're signed in to iCloud, \
+                        in your iCloud account. It's shared only with the people you invite to \
+                        your village. We don't run our own servers and can't see your data.
+                        """
+                    )
+
+                    section(
+                        "Your calendar",
+                        """
+                        If you choose Add to Calendar, the app adds that event or accepted \
+                        request to your Calendar app. It has write-only access: it can add \
+                        events but can't read anything already in your calendar. Once an item is \
+                        in Calendar, it's managed there, and deleting your data in this app \
+                        doesn't remove it.
                         """
                     )
 
@@ -63,8 +74,9 @@ struct PrivacyPolicyView: View {
                         "Notifications",
                         """
                         With your permission, the app sends notifications about new requests, \
-                        responses, messages and upcoming accepted requests. You can turn them off \
-                        in your profile or in Settings.
+                        responses, messages and upcoming accepted requests. Some are delivered \
+                        through Apple's push notification service. You can turn them off in your \
+                        profile or in Settings.
                         """
                     )
 
@@ -73,7 +85,8 @@ struct PrivacyPolicyView: View {
                         """
                         In your profile, choose Delete My Data. A parent deleting their data \
                         removes the whole village. A village member deleting their data removes \
-                        their own information and responses. This can't be undone.
+                        themselves from the village, along with their responses, messages and the \
+                        hours they gave. This can't be undone.
                         """
                     )
                 }
