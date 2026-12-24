@@ -25,7 +25,7 @@ Deployment target: iOS 17.0 (builds; run on the iOS 18.6 and 27 simulators, not 
 
 - [ ] **Deploy the CloudKit schema to Production.** In the CloudKit Dashboard, choose Deploy Schema Changes for the container above. Without this, TestFlight and App Store builds can't sync or share.
 - [ ] **Create the App Store Connect app record.**
-- [ ] **Host the privacy policy and a support page at public URLs.** The hosted policy must match the in-app text.
+- [ ] **Host the privacy policy and a support page at public URLs.** The web-ready copy is `PRIVACY_POLICY.md`; it must stay identical to the in-app text in `PrivacyPolicyView.swift`.
 - [ ] **Test with two iCloud accounts on real devices** (ideally through TestFlight):
   - [ ] invite, accept and join a village (check the logo shows in the invitation preview; it only applies to newly created invitations)
   - [ ] sync in both directions
