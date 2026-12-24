@@ -57,4 +57,4 @@ CONTACT: [name], parents.time.off1@gmail.com, [phone]
 - Replace the contact line.
 - Walk through the demo once on a real device or simulator: Try a Demo, View as Village
   Member, View as Parent, Exit Demo. It has been built and previewed but not tapped through.
-- The Parent / Village Member picker stays in onboarding, but these notes don't mention it. Once you've checked what happens when a reviewer picks Village Member without an invitation, add a line telling them to choose Parent for the real app (or what to expect), and to use the demo for the member side.
+- The Parent / Village Member picker stays in onboarding, but the notes above don't mention it. Checked: choosing Village Member without an invitation works but gives an empty personal village with no parent. Consider adding to the notes: "In setup, choose Parent. Village Member only makes sense with a parent's invitation; use the demo to see that side."

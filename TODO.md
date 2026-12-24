@@ -11,7 +11,7 @@ Deployment target: iOS 27.0 (decided; kept at 27.0)
 - [x] Privacy policy: "How long we keep it" section added (data stays until deleted; the iCloud copy stays after deleting the app).
 - [ ] Privacy policy: have the final wording reviewed before publishing.
 - [x] Keep the Parent / Village Member picker in onboarding (decided: it explains to people which role they have).
-- [ ] Try choosing Village Member in onboarding without an invitation, and check what the person sees. The picker stays, so this path must make sense for a reviewer or new user.
+- [x] Tried Village Member in onboarding without an invitation (iPhone 17 simulator): it works with no dead end. The person becomes a one-person local village (e.g. "Sam"), Requests is empty ("Requests sent to you will show up here"), Balance has a stepper on their own row, Profile shows Village Member. Nothing connects to a real parent until they accept an invitation. Add a line about this to the reviewer notes.
 
 ## 2. Checks to run on a simulator or device
 

@@ -523,7 +523,7 @@ private struct VillageRequestsView: View {
                     requestsSection("Past & Cancelled", pastRequests)
                 }
             }
-            .brandListBackground()
+            .brandTabBackground()
             .navigationTitle("PTO Requests")
         }
     }
