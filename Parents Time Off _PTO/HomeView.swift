@@ -30,6 +30,7 @@ struct HomeView: View {
     @State private var editorTarget: EditorTarget?
     @State private var calendarMessage: String?
 
+    @Environment(\.isDemo) private var isDemo
     @AppStorage(NotificationManager.enabledKey) private var notificationsEnabled = true
     // Which requests are accepted depends on their responses, so refresh when any change.
     private let dataChanges = DataChanges.shared
@@ -118,6 +119,9 @@ struct HomeView: View {
             // Keep reminders in step with accepted requests, and with the
             // notifications switch on the Profile tab.
             .task(id: [reminderInfos.hashValue, notificationsEnabled ? 1 : 0]) {
+                // Syncing replaces every scheduled reminder, so the demo's sample
+                // requests must not touch the real ones.
+                guard !isDemo else { return }
                 NotificationManager.shared.syncReminders(reminderInfos)
             }
             .toolbar {
@@ -268,6 +272,10 @@ struct HomeView: View {
         end: Date,
         isAllDay: Bool
     ) {
+        guard !isDemo else {
+            calendarMessage = "Adding to your calendar is turned off in the demo."
+            return
+        }
         guard !CalendarExporter.hasAdded(key) else {
             calendarMessage = "\"\(title)\" is already in your calendar."
             return

@@ -13,6 +13,7 @@ struct ProfileView: View {
     @AppStorage(UserRole.storageKey) private var role: UserRole = .parent
     @AppStorage(UserRole.memberNameKey) private var memberName = ""
 
+    @Environment(\.isDemo) private var isDemo
     @AppStorage(NotificationManager.enabledKey) private var notificationsEnabled = true
 
     @FetchRequest(sortDescriptors: [NSSortDescriptor(key: "name", ascending: true)])
@@ -290,11 +291,14 @@ struct ProfileView: View {
             Button("Delete My Data", systemImage: "trash", role: .destructive) {
                 showDeleteConfirmation = true
             }
-            .disabled(isLeaving || (!canChangeActiveState && !isInSharedVillage))
+            // Deleting acts on the real data and settings, so it's off in the demo.
+            .disabled(isDemo || isLeaving || (!canChangeActiveState && !isInSharedVillage))
         } header: {
             Text("Delete Data")
         } footer: {
-            Text("Deleting your data is permanent. To pause your account instead, use Deactivate Account.")
+            Text(isDemo
+                 ? "Deleting data is turned off in the demo."
+                 : "Deleting your data is permanent. To pause your account instead, use Deactivate Account.")
         }
     }
 
@@ -372,6 +376,7 @@ struct ProfileView: View {
 
     /// Permanently removes this person's data, then returns to the first-time setup.
     private func deleteMyData() {
+        guard !isDemo else { return }
         switch role {
         case .parent:
             // The parent owns the village, so deleting their data deletes all of it.

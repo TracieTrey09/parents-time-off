@@ -7,6 +7,7 @@ import CoreData
 /// Village tab: the people who receive the parent's requests.
 struct VillageView: View {
     @AppStorage(UserRole.storageKey) private var role: UserRole = .parent
+    @Environment(\.isDemo) private var isDemo
     @Environment(\.managedObjectContext) private var context
     @FetchRequest(sortDescriptors: [NSSortDescriptor(key: "name", ascending: true)])
     private var members: FetchedResults<VillageMember>
@@ -67,7 +68,17 @@ struct VillageView: View {
     @ViewBuilder
     private var inviteSection: some View {
         let persistence = PersistenceController.shared
-        if role == .parent, persistence.canShare {
+        if isDemo {
+            // Sharing would act on the real village, so the demo only shows the row.
+            if role == .parent {
+                Section {
+                    Label("Invite to Village", systemImage: "person.badge.plus")
+                        .foregroundStyle(.secondary)
+                } footer: {
+                    Text("Invitations are turned off in the demo.")
+                }
+            }
+        } else if role == .parent, persistence.canShare {
             let share = persistence.existingShare(for: Village.current(in: context))
             Section {
                 ShareLink(

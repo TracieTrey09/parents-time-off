@@ -20,6 +20,7 @@ struct ContentView: View {
     @State private var showSplash = true
     @State private var selectedTab: AppTab = .home
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.isDemo) private var isDemo
     private let dataChanges = DataChanges.shared
     private let membership = VillageMembership.shared
 
@@ -35,7 +36,7 @@ struct ContentView: View {
         // The logo's plum is the accent color for buttons, links and selection.
         .tint(Color.brandAccent)
         .overlay {
-            if showSplash {
+            if showSplash && !isDemo {
                 SplashView()
                     .transition(.opacity)
             }
@@ -45,8 +46,9 @@ struct ContentView: View {
             withAnimation(.easeOut(duration: 0.4)) { showSplash = false }
         }
         // Notice if the parent removed this person from the village.
-        .onAppear { membership.checkStillMember(in: context) }
-        .onChange(of: dataChanges.revision) { membership.checkStillMember(in: context) }
+        // (The demo has no real village to be removed from.)
+        .onAppear { checkMembership() }
+        .onChange(of: dataChanges.revision) { checkMembership() }
         // Tell the person about joining problems, or ask before joining.
         .alert(
             membership.notice?.title ?? "",
@@ -65,6 +67,11 @@ struct ContentView: View {
         } message: { notice in
             Text(notice.message)
         }
+    }
+
+    private func checkMembership() {
+        guard !isDemo else { return }
+        membership.checkStillMember(in: context)
     }
 
     /// The name this person's messages are sent under.
@@ -97,41 +104,37 @@ struct ContentView: View {
     }
 
     private var mainTabs: some View {
+        // The tabItem / tag form (rather than Tab) so it also works before iOS 18.
         TabView(selection: $selectedTab) {
-            Tab(value: AppTab.home) {
-                HomeView().brandScreen()
-            } label: {
-                tabLabel("Home", systemImage: "house", tab: .home)
-            }
+            HomeView().brandScreen()
+                .tabItem { tabLabel("Home", systemImage: "house", tab: .home) }
+                .tag(AppTab.home)
 
-            Tab(value: AppTab.requests) {
-                RequestsView().brandScreen()
-            } label: {
-                tabLabel("Requests", systemImage: "clock.badge.checkmark", tab: .requests)
-            }
-            .badge(unreadMessageCount)
+            RequestsView().brandScreen()
+                .tabItem { tabLabel("Requests", systemImage: "clock.badge.checkmark", tab: .requests) }
+                .badge(unreadMessageCount)
+                .tag(AppTab.requests)
 
-            Tab(value: AppTab.balance) {
-                BalanceView().brandScreen()
-            } label: {
-                tabLabel("Balance", systemImage: "circle.hexagonpath", tab: .balance)
-            }
+            BalanceView().brandScreen()
+                .tabItem { tabLabel("Balance", systemImage: "circle.hexagonpath", tab: .balance) }
+                .tag(AppTab.balance)
 
-            Tab(value: AppTab.village) {
-                VillageView().brandScreen()
-            } label: {
-                tabLabel("Village", systemImage: "figure.2.circle", tab: .village)
-            }
+            VillageView().brandScreen()
+                .tabItem { tabLabel("Village", systemImage: "figure.2.circle", tab: .village) }
+                .tag(AppTab.village)
 
-            Tab(value: AppTab.profile) {
-                NavigationStack {
-                    ProfileView().brandScreen()
-                }
-            } label: {
-                tabLabel("Profile", systemImage: "person.crop.circle", tab: .profile)
+            NavigationStack {
+                ProfileView().brandScreen()
             }
+            .tabItem { tabLabel("Profile", systemImage: "person.crop.circle", tab: .profile) }
+            .tag(AppTab.profile)
         }
         // The selected tab takes the plum accent from the tint above.
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if isDemo {
+                DemoBanner()
+            }
+        }
     }
 
     /// A tab's label. The selected tab's icon follows the accent; the others use a

@@ -21,10 +21,7 @@ import UIKit
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
-                // Calendar events, village members, requests and profiles are
-                // stored with Core Data.
-                .environment(\.managedObjectContext, persistence.container.viewContext)
+            AppRoot(persistence: persistence)
         }
         // Don't lose recent changes when the app leaves the screen.
         .onChange(of: scenePhase) { _, phase in

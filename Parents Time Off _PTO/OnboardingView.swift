@@ -158,6 +158,7 @@ struct OnboardingView: View {
     /// explain how to turn them on in Settings.
     @State private var notificationsDenied = false
     @Environment(\.openURL) private var openURL
+    private let demo = DemoSession.shared
 
     /// People who joined by invitation are village members.
     private var chosenRole: UserRole { joinedViaInvite ? .villageMember : (selectedRole ?? .parent) }
@@ -541,6 +542,17 @@ struct OnboardingView: View {
                     .foregroundStyle(canContinue ? Color.brandOnWhite : Color.white)
                     .disabled(!canContinue)
                 }
+            }
+
+            // Lets someone try both sides of the app without inviting anyone.
+            if step == .welcome && !joinedViaInvite {
+                Button(action: demo.start) {
+                    Text("Try a Demo")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .tint(.white)
+                .accessibilityHint("Explore the app with sample data. Nothing is saved.")
             }
         }
         .controlSize(.large)
