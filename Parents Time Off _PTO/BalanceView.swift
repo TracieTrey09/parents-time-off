@@ -36,7 +36,7 @@ struct BalanceView: View {
                 villageSection
                 usedSection
             }
-            .brandListBackground()
+            .brandTabBackground()
             .navigationTitle("Balance")
         }
     }

@@ -114,7 +114,7 @@ struct HomeView: View {
                     agendaSections
                 }
             }
-            .brandListBackground()
+            .brandTabBackground()
             .navigationTitle("Home")
             // Keep reminders in step with accepted requests, and with the
             // notifications switch on the Profile tab.
@@ -310,7 +310,7 @@ private struct AddToCalendarActions: ViewModifier {
         content
             .swipeActions(edge: .leading) {
                 Button("Add to Calendar", systemImage: "calendar.badge.plus", action: action)
-                    .tint(Color.accentColor)
+                    .tint(Color.brandAccent)
             }
             .contextMenu {
                 Button("Add to Calendar", systemImage: "calendar.badge.plus", action: action)

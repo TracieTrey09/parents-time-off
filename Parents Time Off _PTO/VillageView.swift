@@ -58,7 +58,7 @@ struct VillageView: View {
                          : "These are the people in the village. The parent manages this list.")
                 }
             }
-            .brandListBackground()
+            .brandTabBackground()
             .navigationTitle("Village")
         }
     }

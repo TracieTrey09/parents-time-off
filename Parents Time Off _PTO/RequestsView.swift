@@ -101,7 +101,7 @@ private struct ParentRequestsView: View {
                 requestsSection("My Requests", currentRequests, allowDelete: false)
                 requestsSection("Past & Cancelled", pastRequests, allowDelete: true)
             }
-            .brandListBackground()
+            .brandTabBackground()
             .navigationTitle("PTO Requests")
             .sheet(isPresented: Binding(
                 get: { requestBeingEdited != nil },

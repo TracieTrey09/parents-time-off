@@ -56,4 +56,11 @@ extension View {
         scrollContentBackground(.hidden)
             .background(Color("ScreenBackground").ignoresSafeArea())
     }
+
+    /// Like `brandListBackground`, but white (a deep neutral in dark mode). For the
+    /// five tab screens; sheets keep the cream.
+    func brandTabBackground() -> some View {
+        scrollContentBackground(.hidden)
+            .background(Color("TabBackground").ignoresSafeArea())
+    }
 }

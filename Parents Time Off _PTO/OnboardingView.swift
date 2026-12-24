@@ -305,7 +305,7 @@ struct OnboardingView: View {
 
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .font(.title2)
-                    .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
+                    .foregroundStyle(isSelected ? Color.brandAccent : Color.secondary)
                     .accessibilityHidden(true)
             }
             .padding()
