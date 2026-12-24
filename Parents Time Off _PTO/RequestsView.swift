@@ -171,6 +171,13 @@ private struct ParentRequestsView: View {
                 .foregroundStyle(Color.brandOrangeText)
             }
 
+            // Say why Send is off. The empty-village case is explained above.
+            if !canSend && !activeVillage.isEmpty {
+                Label("Enter a name for this request to send it.", systemImage: "info.circle")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+
             HStack(spacing: 12) {
                 Button("Cancel", role: .cancel, action: resetForm)
                     .buttonStyle(.bordered)
@@ -699,5 +706,12 @@ private extension RSVPStatus {
 
 #Preview {
     RequestsView()
+        .brandScreen()
         .environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
+}
+
+#Preview("Populated") {
+    RequestsView()
+        .brandScreen()
+        .environment(\.managedObjectContext, PersistenceController.populated.container.viewContext)
 }

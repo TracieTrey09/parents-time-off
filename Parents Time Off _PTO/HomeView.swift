@@ -166,11 +166,12 @@ struct HomeView: View {
         // The selected day's events and accepted requests.
         Section(selectedDate.formatted(date: .complete, time: .omitted)) {
             if eventsForSelectedDate.isEmpty && acceptedRequestsForSelectedDate.isEmpty {
-                ContentUnavailableView(
-                    "No Events",
-                    systemImage: "calendar",
-                    description: Text("Tap + to add an event on this day.")
-                )
+                // Compact on purpose: the full-size ContentUnavailableView is too
+                // tall to fit under the month calendar and slides behind the tab bar.
+                Label("No events. Tap + to add one on this day.", systemImage: "calendar")
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.vertical, 8)
             } else {
                 rows(events: eventsForSelectedDate, requests: acceptedRequestsForSelectedDate)
             }
@@ -649,5 +650,12 @@ private extension View {
 
 #Preview {
     HomeView()
+        .brandScreen()
         .environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
+}
+
+#Preview("Populated") {
+    HomeView()
+        .brandScreen()
+        .environment(\.managedObjectContext, PersistenceController.populated.container.viewContext)
 }

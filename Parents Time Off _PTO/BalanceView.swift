@@ -163,5 +163,12 @@ private struct MemberBalanceRow: View {
 
 #Preview {
     BalanceView()
+        .brandScreen()
         .environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
+}
+
+#Preview("Populated") {
+    BalanceView()
+        .brandScreen()
+        .environment(\.managedObjectContext, PersistenceController.populated.container.viewContext)
 }

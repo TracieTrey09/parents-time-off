@@ -131,5 +131,12 @@ private struct MemberRow: View {
 
 #Preview {
     VillageView()
+        .brandScreen()
         .environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
+}
+
+#Preview("Populated") {
+    VillageView()
+        .brandScreen()
+        .environment(\.managedObjectContext, PersistenceController.populated.container.viewContext)
 }

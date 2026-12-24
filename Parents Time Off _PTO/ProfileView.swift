@@ -97,9 +97,10 @@ struct ProfileView: View {
             photoSection
             detailsSection
             saveSection
-            guideSection
             notificationsSection
             accountSection
+            // Help sits between Deactivate and Delete so the two are hard to mix up.
+            guideSection
             dataSection
         }
         .sheet(isPresented: $showGuide) {
@@ -241,11 +242,15 @@ struct ProfileView: View {
         }
     }
 
-    /// Re-read the how-to guide for this user type.
+    /// Re-read the how-to guide for this user type, and the privacy policy.
     private var guideSection: some View {
         Section {
             Button("How the app works", systemImage: "questionmark.circle") {
                 showGuide = true
+            }
+
+            Button("Privacy Policy", systemImage: "hand.raised") {
+                showPrivacyPolicy = true
             }
         }
     }
@@ -279,20 +284,15 @@ struct ProfileView: View {
         }
     }
 
-    /// Privacy policy, and permanently deleting your data (unlike deactivating,
-    /// which can be undone).
+    /// Permanently deleting your data (unlike deactivating, which can be undone).
     private var dataSection: some View {
         Section {
-            Button("Privacy Policy", systemImage: "hand.raised") {
-                showPrivacyPolicy = true
-            }
-
             Button("Delete My Data", systemImage: "trash", role: .destructive) {
                 showDeleteConfirmation = true
             }
             .disabled(isLeaving || (!canChangeActiveState && !isInSharedVillage))
         } header: {
-            Text("Privacy & Data")
+            Text("Delete Data")
         } footer: {
             Text("Deleting your data is permanent. To pause your account instead, use Deactivate Account.")
         }
@@ -470,6 +470,7 @@ struct ProfileView: View {
 #Preview {
     NavigationStack {
         ProfileView()
+            .brandScreen()
     }
     .environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
 }
