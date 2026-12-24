@@ -6,8 +6,10 @@ Deployment target: iOS 17.0 (builds; run on the iOS 18.6 and 27 simulators, not 
 
 ## 1. Code changes still to make
 
-- [ ] Privacy policy: add a Contact section (needs the email to publish).
-- [ ] Privacy policy: decide how long data is kept, and add a line that the app isn't directed at children. Have the final wording reviewed.
+- [x] Privacy policy: Contact section added (parents.time.off1@gmail.com). Use the same address for the support page and the reviewer notes.
+- [x] Privacy policy: "Children" section added (not directed at children).
+- [x] Privacy policy: "How long we keep it" section added (data stays until deleted; the iCloud copy stays after deleting the app).
+- [ ] Privacy policy: have the final wording reviewed before publishing.
 - [ ] Remove the Parent / Village Member picker from onboarding so new users default to Parent (deferred; demo mode now covers trying the member side).
 
 ## 2. Checks to run on a simulator or device

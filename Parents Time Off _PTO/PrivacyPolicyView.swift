@@ -81,6 +81,16 @@ struct PrivacyPolicyView: View {
                     )
 
                     section(
+                        "How long we keep it",
+                        """
+                        Your data stays until you delete it. We have no copy of our own to keep. \
+                        Deleting the app removes the copy on your device, but the copy in your \
+                        iCloud account stays until you choose Delete My Data or remove it in your \
+                        iCloud settings.
+                        """
+                    )
+
+                    section(
                         "Deleting your data",
                         """
                         In your profile, choose Delete My Data. A parent deleting their data \
@@ -89,6 +99,24 @@ struct PrivacyPolicyView: View {
                         hours they gave. This can't be undone.
                         """
                     )
+
+                    section(
+                        "Children",
+                        """
+                        This app is for parents and the adults who help them. It isn't directed \
+                        at children, and we don't knowingly collect information from children.
+                        """
+                    )
+
+                    // Written inline (not with section) so the email can be a tappable link.
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Contact us")
+                            .font(.headline)
+                            .accessibilityAddTraits(.isHeader)
+                        Text("Questions about this policy or your data? Email [parents.time.off1@gmail.com](mailto:parents.time.off1@gmail.com).")
+                            .font(.body)
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 .padding()
             }

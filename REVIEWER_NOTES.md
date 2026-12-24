@@ -48,7 +48,7 @@ PRIVACY
 The privacy policy is in Profile > Privacy Policy and at [PUBLIC URL].
 Delete My Data in Profile removes the user's data.
 
-CONTACT: [name, email, phone]
+CONTACT: [name], parents.time.off1@gmail.com, [phone]
 ```
 
 ## Before submitting
