@@ -2,7 +2,7 @@
 
 Bundle ID: `traciewebster.parenttimeoff`
 CloudKit container: `iCloud.traciewebster.parenttimeoff`
-Deployment target: iOS 17.0 (builds; run on the iOS 18.6 and 27 simulators, not yet on iOS 17)
+Deployment target: iOS 27.0 (decided; kept at 27.0)
 
 ## 1. Code changes still to make
 
@@ -19,7 +19,6 @@ Deployment target: iOS 17.0 (builds; run on the iOS 18.6 and 27 simulators, not 
 - [ ] On a real device: tab bar icon colors (black, white in dark mode; selected tab plum), the Open Settings button on the notifications step, and the Home empty state.
 - [ ] Larger text (Settings > Accessibility > Display & Text Size > Larger Text) on Requests, Village, Balance and Profile.
 - [ ] Airplane mode, signed-out iCloud and first launch with no network.
-- [ ] Install an iOS 17 simulator runtime (Xcode > Settings > Components) and run the app on it.
 
 ## 3. Before it can be submitted (needs your accounts)
 
@@ -39,7 +38,8 @@ Deployment target: iOS 17.0 (builds; run on the iOS 18.6 and 27 simulators, not 
 
 ## 4. Decisions
 
-- [ ] Confirm iOS 17.0 as the deployment target, and whether to keep the macOS and visionOS targets. Only iPhone has been tested.
+- [x] Deployment target stays at iOS 27.0.
+- [ ] Decide whether to keep the macOS and visionOS targets. Only iPhone has been tested.
 - [ ] Watch for "Sends to 1 in your village" appearing after Delete My Data. It couldn't be reproduced; Delete My Data now removes every record in the parent's store.
 - [ ] Push to GitHub (skipped for now). Remote `origin` is `https://github.com/TracieTrey09/parents-time-off.git`; sign in first (personal access token with `repo` scope, or `gh auth login`), and check the repository exists.
 
@@ -54,4 +54,6 @@ Deployment target: iOS 17.0 (builds; run on the iOS 18.6 and 27 simulators, not 
 - Privacy policy updated to match the app (delete scope, Add to Calendar, iCloud storage, push notifications)
 - Demo mode (Try a Demo) on its own in-memory store, with the real-data actions switched off
 - Draft App Review notes (`REVIEWER_NOTES.md`)
-- Deployment target lowered to iOS 17.0
+- Deployment target tried at iOS 17.0 (it built), then kept at iOS 27.0
+- Walkthrough on an iOS 27 simulator: onboarding, notifications-denied hint, demo (start, switch role, exit), privacy policy contact link
+- Off-white (#FDFDFE) background on the tab screens
