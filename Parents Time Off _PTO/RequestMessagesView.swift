@@ -61,6 +61,7 @@ struct RequestMessagesButton: View {
 struct RequestMessagesView: View {
     @Environment(\.managedObjectContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
 
     @ObservedObject var request: CareRequest
     /// Who is writing, shown on the messages they send.
@@ -94,7 +95,8 @@ struct RequestMessagesView: View {
                 }
                 // Start at the newest message.
                 .defaultScrollAnchor(.bottom)
-                .background(Color("ScreenBackground"))
+                // White in light mode; the app's usual deep neutral in dark mode.
+                .background(colorScheme == .dark ? Color("TabBackground") : Color.white)
 
                 composer
             }
