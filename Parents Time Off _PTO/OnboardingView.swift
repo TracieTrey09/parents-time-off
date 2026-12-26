@@ -416,9 +416,8 @@ struct OnboardingView: View {
     private var inviteButton: some View {
         let persistence = PersistenceController.shared
         if persistence.canShare {
-            ShareLink(
-                item: VillageInvite(existingShare: persistence.existingShare(for: Village.current(in: context))),
-                preview: SharePreview("Join my village on Parents Time Off")
+            VillageInviteButton(
+                existingShare: persistence.existingShare(for: Village.current(in: context))
             ) {
                 Label("Send an Invitation", systemImage: "person.badge.plus")
                     .frame(maxWidth: .infinity)

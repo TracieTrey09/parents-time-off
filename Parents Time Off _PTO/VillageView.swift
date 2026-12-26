@@ -81,10 +81,7 @@ struct VillageView: View {
         } else if role == .parent, persistence.canShare {
             let share = persistence.existingShare(for: Village.current(in: context))
             Section {
-                ShareLink(
-                    item: VillageInvite(existingShare: share),
-                    preview: SharePreview("Join my village on Parents Time Off")
-                ) {
+                VillageInviteButton(existingShare: share) {
                     Label(
                         share == nil ? "Invite to Village" : "Manage Invitations",
                         systemImage: "person.badge.plus"
