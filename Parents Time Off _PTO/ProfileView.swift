@@ -99,10 +99,9 @@ struct ProfileView: View {
             detailsSection
             saveSection
             notificationsSection
-            accountSection
-            // Help sits between Deactivate and Delete so the two are hard to mix up.
             guideSection
             dataSection
+            accountSection
         }
         .sheet(isPresented: $showGuide) {
             AppGuideView(role: role)
