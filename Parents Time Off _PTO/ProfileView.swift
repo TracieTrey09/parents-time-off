@@ -113,12 +113,13 @@ struct ProfileView: View {
         .sheet(isPresented: $showPrivacyPolicy) {
             PrivacyPolicyView()
         }
-        .confirmationDialog(
+        // Alerts rather than confirmation dialogs, so Cancel is always shown.
+        .alert(
             "Delete your data?",
-            isPresented: $showDeleteConfirmation,
-            titleVisibility: .visible
+            isPresented: $showDeleteConfirmation
         ) {
             Button("Delete My Data", role: .destructive, action: deleteMyData)
+            Button("Cancel", role: .cancel) {}
         } message: {
             Text(role == .parent
                  ? "This deletes your whole village: its people, requests, messages, hours and calendar events. It can't be undone."
@@ -173,12 +174,12 @@ struct ProfileView: View {
         } message: {
             Text(notificationsResult?.message ?? "")
         }
-        .confirmationDialog(
+        .alert(
             "Deactivate your account?",
-            isPresented: $showDeactivateConfirmation,
-            titleVisibility: .visible
+            isPresented: $showDeactivateConfirmation
         ) {
             Button("Deactivate Account", role: .destructive, action: deactivate)
+            Button("Cancel", role: .cancel) {}
         } message: {
             Text(role == .parent
                  ? "You won't be able to send PTO requests until you reactivate."
