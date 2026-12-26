@@ -527,7 +527,7 @@ struct EventEditorView: View {
                     }
                 }
             }
-            .brandListBackground()
+            .brandTabBackground()
             .navigationTitle(event == nil ? "New Event" : "Edit Event")
             .navigationBarTitleDisplayModeInline()
             .toolbar {
