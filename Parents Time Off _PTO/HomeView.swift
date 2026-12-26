@@ -547,12 +547,15 @@ struct EventEditorView: View {
                     endDate = newStart.addingTimeInterval(3600)
                 }
             }
-            .confirmationDialog(
+            // An alert rather than a confirmation dialog, so Cancel is always shown.
+            .alert(
                 "Delete this event?",
-                isPresented: $showDeleteConfirmation,
-                titleVisibility: .visible
+                isPresented: $showDeleteConfirmation
             ) {
                 Button("Delete Event", role: .destructive, action: delete)
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("This removes the event from the calendar.")
             }
         }
     }
