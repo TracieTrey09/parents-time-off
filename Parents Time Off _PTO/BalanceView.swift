@@ -15,17 +15,38 @@ struct BalanceView: View {
     // Totals are worked out from several objects, so refresh when any change.
     private let dataChanges = DataChanges.shared
 
-    /// Hours left across the whole village.
+    /// The village member using the app, when they've picked who they are.
+    private var me: VillageMember? {
+        village.first { $0.name == memberName }
+    }
+
+    /// Whose hours are shown: the whole village for the parent, and only their own
+    /// hours for a village member.
+    private var visibleMembers: [VillageMember] {
+        switch role {
+        case .parent: Array(village)
+        case .villageMember: me.map { [$0] } ?? []
+        }
+    }
+
+    /// Hours left across the people shown.
     private var totalAvailable: Double {
         // Deactivated members' hours don't count.
-        village
+        visibleMembers
             .filter(\.isActive)
             .reduce(0) { $0 + max(0, $1.availableHours(in: requests)) }
     }
 
-    /// Requests that someone accepted, i.e. the ones that used up hours.
+    /// Requests that used up hours: any accepted request for the parent, and only
+    /// the ones this member accepted for a village member.
     private var acceptedRequests: [CareRequest] {
-        requests.filter { !$0.acceptedNames.isEmpty }
+        requests.filter { request in
+            let acceptedBy = request.acceptedNames
+            switch role {
+            case .parent: return !acceptedBy.isEmpty
+            case .villageMember: return acceptedBy.contains(memberName)
+            }
+        }
     }
 
     var body: some View {
@@ -46,7 +67,7 @@ struct BalanceView: View {
     private var totalSection: some View {
         Section {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Hours available")
+                Text(role == .villageMember ? "Your hours available" : "Hours available")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 Text(totalAvailable.hoursText)
@@ -60,12 +81,16 @@ struct BalanceView: View {
     @ViewBuilder
     private var villageSection: some View {
         Section {
-            if village.isEmpty {
+            if role == .villageMember && me == nil {
+                Label("Choose who you are in the Profile tab to see your hours.", systemImage: "exclamationmark.circle")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            } else if village.isEmpty {
                 Label("Add people in the Village tab to receive hours.", systemImage: "exclamationmark.circle")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             } else {
-                ForEach(village, id: \.objectID) { member in
+                ForEach(visibleMembers, id: \.objectID) { member in
                     MemberBalanceRow(
                         member: member,
                         hoursUsed: member.hoursUsed(in: requests),
@@ -76,10 +101,10 @@ struct BalanceView: View {
                 }
             }
         } header: {
-            Text("From your village")
+            Text(role == .villageMember ? "Hours you give" : "From your village")
         } footer: {
             Text(role == .villageMember
-                 ? "Use the stepper on your row to assign PTO hours to the parent."
+                 ? "Use the stepper on your row to assign PTO hours to the parent, up to \(MemberBalanceRow.maxHoursGiven.hoursText)."
                  : "Village members assign PTO hours here. Hours are used up when a member accepts a request.")
         }
     }
@@ -127,6 +152,9 @@ private struct MemberBalanceRow: View {
     /// Only the village member whose row this is can change the hours.
     let canEdit: Bool
 
+    /// The most hours one village member can give.
+    static let maxHoursGiven = 100.0
+
     private var available: Double {
         member.hoursGiven - hoursUsed
     }
@@ -146,12 +174,13 @@ private struct MemberBalanceRow: View {
                 .foregroundStyle(.secondary)
 
             // Assign PTO hours. Can't go below what's already been used on
-            // accepted requests.
+            // accepted requests, or above the cap. Someone already over the cap
+            // keeps what they gave but can't add more.
             if canEdit {
                 Stepper(
                     "Hours given by \(member.name)",
                     value: $member.hoursGiven,
-                    in: min(member.hoursGiven, hoursUsed)...200,
+                    in: min(member.hoursGiven, hoursUsed)...max(Self.maxHoursGiven, member.hoursGiven),
                     step: 0.5
                 )
                 .labelsHidden()
