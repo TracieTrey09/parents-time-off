@@ -120,7 +120,7 @@ struct PrivacyPolicyView: View {
                 }
                 .padding()
             }
-            .background(Color("ScreenBackground"))
+            .background(Color("TabBackground"))
             .navigationTitle("Privacy Policy")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

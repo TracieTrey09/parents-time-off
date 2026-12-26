@@ -95,7 +95,7 @@ struct AppGuideView: View {
                 .padding(.vertical, 4)
                 .accessibilityElement(children: .combine)
             }
-            .brandListBackground()
+            .brandTabBackground()
             .navigationTitle("How the app works")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

@@ -439,7 +439,7 @@ private struct RequestEditorView: View {
                     Text("Saving sends the updated request to your village again and clears earlier responses.")
                 }
             }
-            .brandListBackground()
+            .brandTabBackground()
             .navigationTitle("Edit Request")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
