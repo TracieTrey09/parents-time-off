@@ -298,24 +298,24 @@ private struct SentRequestCard: View {
             )
         }
         .padding(.vertical, 4)
-        .confirmationDialog(
+        // Alerts rather than confirmation dialogs, so the cancel choice is always shown.
+        .alert(
             "Cancel this request?",
-            isPresented: $showCancelConfirmation,
-            titleVisibility: .visible
+            isPresented: $showCancelConfirmation
         ) {
             Button("Cancel Request", role: .destructive, action: cancelRequest)
             Button("Keep Request", role: .cancel) {}
         } message: {
             Text("Your village will be told. Any hours it used are given back, and it moves to Past & Cancelled.")
         }
-        .confirmationDialog(
+        .alert(
             "Delete this request?",
-            isPresented: $showDeleteConfirmation,
-            titleVisibility: .visible
+            isPresented: $showDeleteConfirmation
         ) {
             Button("Delete Request", role: .destructive) {
                 context.delete(request)
             }
+            Button("Cancel", role: .cancel) {}
         } message: {
             Text("This removes it and its messages for everyone.")
         }
