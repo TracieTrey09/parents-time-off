@@ -593,6 +593,9 @@ struct EventEditorView: View {
 struct AttendeeRow: View {
     let name: String
     let status: RSVPStatus
+    /// Shown instead of the status label when set, e.g. "Covered" once someone
+    /// else has accepted and this person has nothing left to answer.
+    var statusLabel: String?
     /// False when accepting isn't allowed, e.g. someone else already accepted.
     let canAccept: Bool
     /// Spoken by VoiceOver when Accept is locked.
@@ -606,7 +609,7 @@ struct AttendeeRow: View {
         HStack {
             VStack(alignment: .leading) {
                 Text(name)
-                Text(status.label)
+                Text(statusLabel ?? status.label)
                     .font(.caption)
                     .foregroundStyle(statusColor)
             }

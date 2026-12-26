@@ -284,7 +284,7 @@ private struct SentRequestCard: View {
                 HStack {
                     Text(response.memberName)
                     Spacer()
-                    Text(response.status.label)
+                    Text(request.displayLabel(for: response))
                         .foregroundStyle(response.status.color)
                 }
                 .font(.footnote)
@@ -619,7 +619,7 @@ private struct IncomingRequestCard: View {
 
                 // Let them know when someone else has already taken it.
                 if request.isActive, let taken = takenByOthers {
-                    Text("Accepted by \(taken)")
+                    Text("\(taken) is covering this. You don't need to do anything.")
                         .font(.footnote)
                         .foregroundStyle(Color.brandTealText)
                 }
@@ -641,6 +641,7 @@ private struct IncomingRequestCard: View {
                 AttendeeRow(
                     name: myResponse.memberName,
                     status: myResponse.status,
+                    statusLabel: request.displayLabel(for: myResponse),
                     canAccept: responseState.canAccept,
                     lockedHint: responseState.hint,
                     canDecline: responseState.canDecline,
@@ -692,6 +693,19 @@ private func timeDescription(for request: CareRequest) -> String {
     let start = request.startDate.formatted(date: .abbreviated, time: .shortened)
     let end = request.endDate.formatted(date: .abbreviated, time: .shortened)
     return "\(start) – \(end) (\(request.durationHours.hoursText))"
+}
+
+private extension CareRequest {
+    /// What to show for a person's answer. Once someone has accepted, everyone who
+    /// hadn't answered is "Covered" instead of "Pending", since nothing is waiting
+    /// on them. Their stored answer stays pending, so the request goes back to
+    /// open for everyone if the person who accepted backs out.
+    func displayLabel(for response: RequestResponse) -> String {
+        let isCovered = isActive
+            && response.status == .pending
+            && responses.contains { $0.status == .accepted }
+        return isCovered ? "Covered" : response.status.label
+    }
 }
 
 private extension RSVPStatus {
