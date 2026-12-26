@@ -486,10 +486,16 @@ private struct VillageRequestsView: View {
         village.first { $0.name == memberName }
     }
 
-    /// Requests that were sent to this person.
+    /// Requests that were sent to this person. Once someone accepts, only that
+    /// person (and the parent) keeps it; it drops out of everyone else's list. If
+    /// the accepter backs out, it comes back for everyone.
     private var myRequests: [CareRequest] {
         requests.filter { request in
-            request.responses.contains { $0.memberName == memberName }
+            guard request.responses.contains(where: { $0.memberName == memberName }) else {
+                return false
+            }
+            let acceptedBy = request.acceptedNames
+            return acceptedBy.isEmpty || acceptedBy.contains(memberName)
         }
     }
 
