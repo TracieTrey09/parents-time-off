@@ -37,6 +37,10 @@ struct ProfileView: View {
     @State private var showPrivacyPolicy = false
     @State private var showDeleteConfirmation = false
     @State private var showDeactivateConfirmation = false
+    /// The notifications setting waiting for a confirmation; nil when none is.
+    @State private var pendingNotificationsChoice: Bool?
+    /// What to tell the person once the notifications change has finished.
+    @State private var notificationsResult: (title: String, message: String)?
     @State private var showSavedMessage = false
     @State private var errorMessage: String?
     @State private var isLeaving = false
@@ -138,6 +142,36 @@ struct ProfileView: View {
             Button("OK") { errorMessage = nil }
         } message: {
             Text(errorMessage ?? "")
+        }
+        // An alert rather than a confirmation dialog, so Cancel is always shown.
+        .alert(
+            pendingNotificationsChoice == true ? "Turn on notifications?" : "Turn off notifications?",
+            isPresented: Binding(
+                get: { pendingNotificationsChoice != nil },
+                set: { if !$0 { pendingNotificationsChoice = nil } }
+            )
+        ) {
+            Button(pendingNotificationsChoice == true ? "Turn On" : "Turn Off") {
+                applyNotificationsChoice()
+            }
+            Button("Cancel", role: .cancel) {
+                pendingNotificationsChoice = nil
+            }
+        } message: {
+            Text(pendingNotificationsChoice == true
+                 ? "You'll hear about new PTO requests, responses and messages, plus reminders before accepted requests."
+                 : "You won't hear about new PTO requests, responses, messages or reminders until you turn them back on.")
+        }
+        .alert(
+            notificationsResult?.title ?? "",
+            isPresented: Binding(
+                get: { notificationsResult != nil },
+                set: { if !$0 { notificationsResult = nil } }
+            )
+        ) {
+            Button("OK") { notificationsResult = nil }
+        } message: {
+            Text(notificationsResult?.message ?? "")
         }
         .confirmationDialog(
             "Deactivate your account?",
@@ -257,13 +291,11 @@ struct ProfileView: View {
 
     private var notificationsSection: some View {
         Section {
-            Toggle("Notifications", isOn: $notificationsEnabled)
-                // Ask for permission the first time they're turned on.
-                .onChange(of: notificationsEnabled) { _, isOn in
-                    if isOn {
-                        Task { await NotificationManager.shared.requestAuthorization() }
-                    }
-                }
+            // The switch only moves once the change is confirmed in the dialog.
+            Toggle("Notifications", isOn: Binding(
+                get: { notificationsEnabled },
+                set: { pendingNotificationsChoice = $0 }
+            ))
         } footer: {
             Text("Get notified about new PTO requests, responses and messages.")
         }
@@ -438,6 +470,35 @@ struct ProfileView: View {
         role = .parent
         memberName = ""
         hasCompletedOnboarding = false
+    }
+
+    /// Applies the confirmed notifications choice, then says how it went.
+    private func applyNotificationsChoice() {
+        guard let choice = pendingNotificationsChoice else { return }
+        pendingNotificationsChoice = nil
+        notificationsEnabled = choice
+
+        guard choice else {
+            notificationsResult = (
+                "Notifications Off",
+                "You won't be notified about PTO requests, responses, messages or reminders."
+            )
+            return
+        }
+        // Turning on asks iOS for permission the first time. If it was refused,
+        // say so instead of claiming they're on.
+        Task {
+            let allowed = await NotificationManager.shared.requestAuthorization()
+            notificationsResult = allowed
+                ? (
+                    "Notifications On",
+                    "You'll be notified about new PTO requests, responses and messages, plus reminders before accepted requests."
+                )
+                : (
+                    "Notifications Are Blocked",
+                    "iOS isn't allowing notifications for this app. To get them, open Settings, tap Notifications, and switch on Allow Notifications."
+                )
+        }
     }
 
     private func deactivate() {
