@@ -390,11 +390,14 @@ struct OnboardingView: View {
                 }
 
                 HStack {
-                    TextField("Add a person", text: $newVillageName)
+                    TextField("Type a name", text: $newVillageName)
                         .onSubmit(addVillageName)
-                    Button("Add", systemImage: "plus.circle.fill", action: addVillageName)
-                        .labelStyle(.iconOnly)
-                        .disabled(newVillageName.trimmingCharacters(in: .whitespaces).isEmpty)
+                    // Only shown once there's a name to add, so it isn't mistaken
+                    // for a way to pick people (that's Choose from Contacts).
+                    if !newVillageName.trimmingCharacters(in: .whitespaces).isEmpty {
+                        Button("Add", systemImage: "plus.circle.fill", action: addVillageName)
+                            .labelStyle(.iconOnly)
+                    }
                 }
                 .padding()
             }
