@@ -180,8 +180,12 @@ struct OnboardingView: View {
 
     /// Pre-fills the name field, without overwriting anything already typed.
     private func prefillName() {
-        if trimmedName.isEmpty && !savedName.isEmpty {
+        guard trimmedName.isEmpty else { return }
+        if !savedName.isEmpty {
             name = savedName
+        } else if chosenRole == .parent {
+            // Otherwise the name Apple shared when they signed in.
+            name = AuthSession.shared.name
         }
     }
 

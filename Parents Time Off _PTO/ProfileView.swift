@@ -37,6 +37,7 @@ struct ProfileView: View {
     @State private var showPrivacyPolicy = false
     @State private var showDeleteConfirmation = false
     @State private var showDeactivateConfirmation = false
+    @State private var showSignOutConfirmation = false
     /// The notifications setting waiting for a confirmation; nil when none is.
     @State private var pendingNotificationsChoice: Bool?
     /// What to tell the person once the notifications change has finished.
@@ -103,6 +104,7 @@ struct ProfileView: View {
             detailsSection
             saveSection
             notificationsSection
+            signInSection
             guideSection
             dataSection
             accountSection
@@ -173,6 +175,15 @@ struct ProfileView: View {
             Button("OK") { notificationsResult = nil }
         } message: {
             Text(notificationsResult?.message ?? "")
+        }
+        .alert(
+            "Sign out?",
+            isPresented: $showSignOutConfirmation
+        ) {
+            Button("Sign Out", role: .destructive) { AuthSession.shared.signOut() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("You'll need to sign in with Apple again. Your village, requests and hours stay saved in iCloud.")
         }
         .alert(
             "Deactivate your account?",
@@ -299,6 +310,20 @@ struct ProfileView: View {
             ))
         } footer: {
             Text("Get notified about new PTO requests, responses and messages.")
+        }
+    }
+
+    /// The Sign in with Apple login. The demo has no real account to sign out of.
+    @ViewBuilder
+    private var signInSection: some View {
+        if !isDemo {
+            Section {
+                Button("Sign Out", systemImage: "rectangle.portrait.and.arrow.right") {
+                    showSignOutConfirmation = true
+                }
+            } footer: {
+                Text("You're signed in with Apple. Signing out doesn't delete your village or requests.")
+            }
         }
     }
 

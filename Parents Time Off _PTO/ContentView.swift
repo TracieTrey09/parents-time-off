@@ -23,11 +23,15 @@ struct ContentView: View {
     @Environment(\.isDemo) private var isDemo
     private let dataChanges = DataChanges.shared
     private let membership = VillageMembership.shared
+    private let auth = AuthSession.shared
 
     var body: some View {
         let _ = dataChanges.revision  // redraw when any data changes
         Group {
-            if hasCompletedOnboarding {
+            if !isDemo && auth.state == .signedOut {
+                // The demo has its own sample account, so it never asks to sign in.
+                AuthView()
+            } else if hasCompletedOnboarding {
                 mainTabs
             } else {
                 OnboardingView()
@@ -44,6 +48,11 @@ struct ContentView: View {
         .task {
             try? await Task.sleep(for: .seconds(1.2))
             withAnimation(.easeOut(duration: 0.4)) { showSplash = false }
+        }
+        // Check with Apple that the saved sign-in is still good.
+        .task {
+            guard !isDemo else { return }
+            await auth.refresh()
         }
         // Notice if the parent removed this person from the village.
         // (The demo has no real village to be removed from.)

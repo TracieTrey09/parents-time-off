@@ -19,10 +19,22 @@ struct PrivacyPolicyView: View {
                     section(
                         "What we collect",
                         """
-                        Only what you give the app: your name and profile photo, the people in \
+                        Only what you give the app (and what Apple shares when you sign in, \
+                        described below): your name and profile photo, the people in \
                         your village (names, and photos if you pick them from your contacts), PTO \
                         requests and responses, hours given and used, messages about requests, \
                         and calendar events you add.
+                        """
+                    )
+
+                    section(
+                        "Signing in",
+                        """
+                        You sign in with Apple. Apple gives the app a private identifier for you, \
+                        and your name and email if you choose to share them. The app keeps the \
+                        identifier in your device's Keychain to know you're signed in, and uses \
+                        your name to fill in your profile. We don't receive or store them anywhere \
+                        else, and there's no password. Signing out removes them from your device.
                         """
                     )
 
