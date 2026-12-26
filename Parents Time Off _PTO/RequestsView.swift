@@ -625,7 +625,7 @@ private struct IncomingRequestCard: View {
 
                 // Let them know when someone else has already taken it.
                 if request.isActive, let taken = takenByOthers {
-                    Text("\(taken) is covering this. You don't need to do anything.")
+                    Text("Accepted by \(taken)")
                         .font(.footnote)
                         .foregroundStyle(Color.brandTealText)
                 }
@@ -647,7 +647,6 @@ private struct IncomingRequestCard: View {
                 AttendeeRow(
                     name: myResponse.memberName,
                     status: myResponse.status,
-                    statusLabel: request.displayLabel(for: myResponse),
                     canAccept: responseState.canAccept,
                     lockedHint: responseState.hint,
                     canDecline: responseState.canDecline,

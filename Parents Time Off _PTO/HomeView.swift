@@ -31,6 +31,8 @@ struct HomeView: View {
     @State private var calendarMessage: String?
 
     @Environment(\.isDemo) private var isDemo
+    @AppStorage(UserRole.storageKey) private var role: UserRole = .parent
+    @AppStorage(UserRole.memberNameKey) private var memberName = ""
     @AppStorage(NotificationManager.enabledKey) private var notificationsEnabled = true
     // Which requests are accepted depends on their responses, so refresh when any change.
     private let dataChanges = DataChanges.shared
@@ -51,12 +53,19 @@ struct HomeView: View {
             }
     }
 
-    /// Requests that at least one village member accepted.
+    /// Requests that a village member accepted. The parent sees all of them; a
+    /// village member only sees the ones they accepted themselves.
     private var acceptedRequests: [CareRequest] {
-        requests.filter { !$0.acceptedNames.isEmpty }
+        requests.filter { request in
+            let acceptedBy = request.acceptedNames
+            switch role {
+            case .parent: return !acceptedBy.isEmpty
+            case .villageMember: return acceptedBy.contains(memberName)
+            }
+        }
     }
 
-    /// Requests on the selected day that at least one village member accepted.
+    /// Requests on the selected day in `acceptedRequests`.
     private var acceptedRequestsForSelectedDate: [CareRequest] {
         acceptedRequests.filter { calendar.isDate($0.startDate, inSameDayAs: selectedDate) }
     }
@@ -593,9 +602,6 @@ struct EventEditorView: View {
 struct AttendeeRow: View {
     let name: String
     let status: RSVPStatus
-    /// Shown instead of the status label when set, e.g. "Covered" once someone
-    /// else has accepted and this person has nothing left to answer.
-    var statusLabel: String?
     /// False when accepting isn't allowed, e.g. someone else already accepted.
     let canAccept: Bool
     /// Spoken by VoiceOver when Accept is locked.
@@ -609,7 +615,7 @@ struct AttendeeRow: View {
         HStack {
             VStack(alignment: .leading) {
                 Text(name)
-                Text(statusLabel ?? status.label)
+                Text(status.label)
                     .font(.caption)
                     .foregroundStyle(statusColor)
             }
