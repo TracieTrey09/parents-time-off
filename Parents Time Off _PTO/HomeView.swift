@@ -18,6 +18,8 @@ struct HomeView: View {
         NSSortDescriptor(key: "startDate", ascending: true)
     ]) private var requests: FetchedResults<CareRequest>
 
+    @FetchRequest(sortDescriptors: []) private var parentProfiles: FetchedResults<ParentProfile>
+
     @State private var selectedDate = Date()
     @State private var mode: CalendarMode = .month
     @State private var calendarMessage: String?
@@ -30,6 +32,14 @@ struct HomeView: View {
     private let dataChanges = DataChanges.shared
 
     private let calendar = Calendar.current
+
+    /// "Welcome, Alex" with the signed-in person's first name, or just "Welcome"
+    /// if they haven't set a name yet.
+    private var welcomeText: String {
+        let rawName = role == .parent ? (parentProfiles.first?.name ?? "") : memberName
+        let firstName = rawName.split(whereSeparator: \.isWhitespace).first.map(String.init) ?? ""
+        return firstName.isEmpty ? "Welcome" : "Welcome, \(firstName)"
+    }
 
     /// Every accepted request, for scheduling its reminders.
     private var reminderInfos: [ReminderInfo] {
@@ -124,6 +134,16 @@ struct HomeView: View {
             } message: {
                 Text(calendarMessage ?? "")
             }
+        }
+        // Welcome text at the very top, above the "Home" title.
+        .safeAreaInset(edge: .top, spacing: 0) {
+            Text(welcomeText)
+                .font(.title3.weight(.semibold))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal)
+                .padding(.top, 8)
+                .background(Color("TabBackground"))
+                .accessibilityAddTraits(.isHeader)
         }
     }
 
