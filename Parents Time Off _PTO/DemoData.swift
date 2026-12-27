@@ -21,11 +21,11 @@ enum DemoData {
 
         ParentProfile.create(in: context, name: "Alex")
 
-        let maria = VillageMember.create(in: context, name: memberName)
+        let maria = VillageMember.create(in: context, name: memberName, email: "maria@example.com")
         maria.hoursGiven = 8
-        let james = VillageMember.create(in: context, name: "James")
+        let james = VillageMember.create(in: context, name: "James", email: "james@example.com")
         james.hoursGiven = 4
-        let priya = VillageMember.create(in: context, name: "Priya")
+        let priya = VillageMember.create(in: context, name: "Priya", email: "priya@example.com")
         priya.hoursGiven = 6
 
         // Accepted by Maria, so it shows on the calendar and uses her hours.

@@ -3,11 +3,14 @@ import SwiftUI
 import ContactsUI
 #endif
 
-/// A person chosen from the phone's contacts: just their name and photo.
+/// A person chosen from the phone's contacts: their name, photo, and first email
+/// and phone number.
 struct PickedContact: Identifiable, Hashable {
     let id = UUID()
     let name: String
     let imageData: Data?
+    var email = ""
+    var phone = ""
 }
 
 /// "Choose from Contacts" button. Opens the system contact picker, which only
@@ -71,7 +74,7 @@ private struct ContactPickerRepresentable: UIViewControllerRepresentable {
             finish()
         }
 
-        /// Name and photo from a contact. Skips contacts with no name.
+        /// Name, photo, email and phone from a contact. Skips contacts with no name.
         private static func pickedContact(from contact: CNContact) -> PickedContact? {
             let name = (CNContactFormatter.string(from: contact, style: .fullName) ?? "")
                 .trimmingCharacters(in: .whitespaces)
@@ -83,7 +86,14 @@ private struct ContactPickerRepresentable: UIViewControllerRepresentable {
                let data = contact.thumbnailImageData {
                 imageData = ProfileImage.thumbnailData(from: data)
             }
-            return PickedContact(name: name, imageData: imageData)
+
+            let email = contact.isKeyAvailable(CNContactEmailAddressesKey)
+                ? (contact.emailAddresses.first?.value as String? ?? "")
+                : ""
+            let phone = contact.isKeyAvailable(CNContactPhoneNumbersKey)
+                ? (contact.phoneNumbers.first?.value.stringValue ?? "")
+                : ""
+            return PickedContact(name: name, imageData: imageData, email: email, phone: phone)
         }
     }
 }

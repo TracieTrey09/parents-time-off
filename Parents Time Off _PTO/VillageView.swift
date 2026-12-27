@@ -13,9 +13,15 @@ struct VillageView: View {
     private var members: FetchedResults<VillageMember>
 
     @State private var newName = ""
+    @State private var newEmail = ""
+    @State private var newPhone = ""
+    @State private var memberBeingEdited: VillageMember?
+    @State private var skippedContacts: [String] = []
 
+    /// A person needs a name plus a valid email or phone number to join the village.
     private var canAdd: Bool {
         !newName.trimmingCharacters(in: .whitespaces).isEmpty
+            && (ContactInfo.isValidEmail(newEmail) || ContactInfo.isValidPhone(newPhone))
     }
 
     /// How many people have accepted the parent's invitation.
@@ -30,7 +36,18 @@ struct VillageView: View {
 
                 Section {
                     ForEach(members, id: \.objectID) { member in
-                        MemberRow(member: member)
+                        if role == .parent {
+                            // Tap to add or change how to reach this person.
+                            Button {
+                                memberBeingEdited = member
+                            } label: {
+                                MemberRow(member: member, showsContactPrompt: true)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityHint("Opens their contact info")
+                        } else {
+                            MemberRow(member: member, showsContactPrompt: false)
+                        }
                     }
                     // Only the parent manages who is in the village.
                     .onDelete { offsets in
@@ -41,11 +58,20 @@ struct VillageView: View {
                     .deleteDisabled(role != .parent)
 
                     if role == .parent {
-                        HStack {
-                            TextField("Add person", text: $newName)
-                                .onSubmit(addMember)
-                            Button("Add", systemImage: "plus.circle.fill", action: addMember)
-                                .labelStyle(.iconOnly)
+                        VStack(alignment: .leading) {
+                            TextField("Name", text: $newName)
+                            TextField("Email", text: $newEmail)
+                                .textContentType(.emailAddress)
+                                .keyboardType(.emailAddress)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                            TextField("Phone", text: $newPhone)
+                                .textContentType(.telephoneNumber)
+                                .keyboardType(.phonePad)
+                            Text("Add an email or phone number so they can join your village.")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                            Button("Add Person", systemImage: "plus.circle.fill", action: addMember)
                                 .disabled(!canAdd)
                         }
 
@@ -54,12 +80,26 @@ struct VillageView: View {
                     }
                 } footer: {
                     Text(role == .parent
-                         ? "PTO requests you send go to everyone in your village."
-                         : "These are the people in the village. The parent manages this list.")
+                         ? "Here's everyone in your village. You can add or remove people at any time."
+                         : "Here's everyone in your village. This list is managed by the parent.")
                 }
             }
             .brandTabBackground()
             .navigationTitle("Village")
+            .sheet(item: $memberBeingEdited) { member in
+                MemberContactEditor(member: member)
+            }
+            .alert(
+                "Couldn't add everyone",
+                isPresented: Binding(
+                    get: { !skippedContacts.isEmpty },
+                    set: { if !$0 { skippedContacts = [] } }
+                )
+            ) {
+                Button("OK") { skippedContacts = [] }
+            } message: {
+                Text("\(skippedContacts.formatted(.list(type: .and))) have no email or phone number in Contacts. Add one and try again.")
+            }
         }
     }
 
@@ -91,7 +131,7 @@ struct VillageView: View {
                 if let share {
                     Text("\(joinedCount(in: share)) joined. People you invite can see your requests, respond to them, give hours and message.")
                 } else {
-                    Text("Send an invitation so people can use the app on their own phone. They'll be able to see your requests, respond to them, give hours and message.")
+                    Text("Invite your village to join on their phones so they can view your requests and allocate your PTO hours.")
                 }
             }
         }
@@ -100,23 +140,44 @@ struct VillageView: View {
     private func addMember() {
         let name = newName.trimmingCharacters(in: .whitespaces)
         // Requests find people by name, so each name can only be in the village once.
-        guard !name.isEmpty, !members.contains(where: { $0.name == name }) else { return }
-        VillageMember.create(in: context, name: name)
+        guard canAdd, !members.contains(where: { $0.name == name }) else { return }
+        VillageMember.create(
+            in: context,
+            name: name,
+            email: newEmail.trimmingCharacters(in: .whitespaces),
+            phone: newPhone.trimmingCharacters(in: .whitespaces)
+        )
         newName = ""
+        newEmail = ""
+        newPhone = ""
     }
 
-    /// Adds the chosen contacts, skipping anyone already in the village.
+    /// Adds the chosen contacts, skipping anyone already in the village. Contacts
+    /// with no email or phone number can't be invited, so they're skipped too.
     private func addContacts(_ contacts: [PickedContact]) {
+        var skipped: [String] = []
         for contact in contacts where !members.contains(where: { $0.name == contact.name }) {
-            let member = VillageMember.create(in: context, name: contact.name)
+            guard ContactInfo.isValidEmail(contact.email) || ContactInfo.isValidPhone(contact.phone) else {
+                skipped.append(contact.name)
+                continue
+            }
+            let member = VillageMember.create(
+                in: context,
+                name: contact.name,
+                email: contact.email,
+                phone: contact.phone
+            )
             member.imageData = contact.imageData
         }
+        skippedContacts = skipped
     }
 }
 
 /// One person in the village list.
 private struct MemberRow: View {
     @ObservedObject var member: VillageMember
+    /// The parent is nudged to add contact info for people who don't have any yet.
+    let showsContactPrompt: Bool
 
     var body: some View {
         HStack {
@@ -124,16 +185,79 @@ private struct MemberRow: View {
                 // Contact photo if there is one, otherwise a placeholder.
                 ProfileAvatar(imageData: member.imageData, size: 32)
                     .accessibilityHidden(true)
-                Text(member.name)
+                VStack(alignment: .leading) {
+                    Text(member.name)
+                    if showsContactPrompt && !member.hasContactInfo {
+                        Label("Add contact info", systemImage: "exclamationmark.circle")
+                            .font(.caption)
+                            .foregroundStyle(Color.brandOrangeText)
+                    }
+                }
             }
+            Spacer()
             if !member.isActive {
-                Spacer()
                 Text("Deactivated")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
         }
+        .contentShape(.rect)
         .foregroundStyle(member.isActive ? .primary : .secondary)
+    }
+}
+
+/// Sheet for adding or changing the email and phone number of someone in the village.
+private struct MemberContactEditor: View {
+    @Environment(\.dismiss) private var dismiss
+    @ObservedObject var member: VillageMember
+
+    @State private var email: String
+    @State private var phone: String
+
+    init(member: VillageMember) {
+        self.member = member
+        _email = State(initialValue: member.email)
+        _phone = State(initialValue: member.phone)
+    }
+
+    private var canSave: Bool {
+        ContactInfo.isValidEmail(email) || ContactInfo.isValidPhone(phone)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField("Email", text: $email)
+                        .textContentType(.emailAddress)
+                        .keyboardType(.emailAddress)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                    TextField("Phone", text: $phone)
+                        .textContentType(.telephoneNumber)
+                        .keyboardType(.phonePad)
+                } footer: {
+                    Text("An email or phone number is needed so \(member.name) can join your village.")
+                }
+            }
+            .brandListBackground()
+            .navigationTitle(member.name)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        member.email = email.trimmingCharacters(in: .whitespaces)
+                        member.phone = phone.trimmingCharacters(in: .whitespaces)
+                        dismiss()
+                    }
+                    .fontWeight(.semibold)
+                    .disabled(!canSave)
+                }
+            }
+        }
     }
 }
 

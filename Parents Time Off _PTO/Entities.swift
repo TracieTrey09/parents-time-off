@@ -183,6 +183,27 @@ final class ParentProfile: NSManagedObject {
 
 // MARK: - Village member
 
+extension VillageMember: Identifiable {
+    public var id: NSManagedObjectID { objectID }
+}
+
+/// Checks for the email or phone number a village member needs to be invited.
+enum ContactInfo {
+    /// Something like name@example.com: no spaces, one @, and a dot in the domain.
+    static func isValidEmail(_ text: String) -> Bool {
+        let email = text.trimmingCharacters(in: .whitespaces)
+        let parts = email.split(separator: "@", omittingEmptySubsequences: false)
+        guard parts.count == 2, !parts[0].isEmpty, !email.contains(" ") else { return false }
+        let domain = parts[1]
+        return domain.contains(".") && !domain.hasPrefix(".") && !domain.hasSuffix(".")
+    }
+
+    /// At least seven digits, ignoring spaces, dashes, brackets and a leading +.
+    static func isValidPhone(_ text: String) -> Bool {
+        text.filter(\.isNumber).count >= 7
+    }
+}
+
 /// A person in the parent's village who can receive requests.
 @objc(VillageMember)
 final class VillageMember: NSManagedObject {
@@ -191,6 +212,22 @@ final class VillageMember: NSManagedObject {
     var name: String {
         get { readValue("name", default: "") }
         set { writeValue(newValue, forKey: "name") }
+    }
+
+    /// How the parent reaches this person, so they can be invited to the village.
+    var email: String {
+        get { readValue("email", default: "") }
+        set { writeValue(newValue, forKey: "email") }
+    }
+
+    var phone: String {
+        get { readValue("phone", default: "") }
+        set { writeValue(newValue, forKey: "phone") }
+    }
+
+    /// True once there's a valid email or phone number on file.
+    var hasContactInfo: Bool {
+        ContactInfo.isValidEmail(email) || ContactInfo.isValidPhone(phone)
     }
 
     /// Hours this person has given the parent to use, like time off.
@@ -212,13 +249,25 @@ final class VillageMember: NSManagedObject {
         set { writeValue(newValue, forKey: "isActive") }
     }
 
-    static func create(in context: NSManagedObjectContext, name: String) -> VillageMember {
+    /// Hours every new village member starts with, so TestFlight testers can try
+    /// accepting requests right away. Set this back to 0 before the App Store release.
+    static let startingHours = 10.0
+
+    @discardableResult
+    static func create(
+        in context: NSManagedObjectContext,
+        name: String,
+        email: String = "",
+        phone: String = ""
+    ) -> VillageMember {
         let village = Village.current(in: context)
         let member = VillageMember(context: context)
         village.attach(member)
         member.village = village
         member.name = name
-        member.hoursGiven = 0
+        member.email = email
+        member.phone = phone
+        member.hoursGiven = startingHours
         member.isActive = true
         return member
     }
