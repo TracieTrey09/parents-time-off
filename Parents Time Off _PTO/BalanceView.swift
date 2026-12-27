@@ -105,7 +105,7 @@ struct BalanceView: View {
         } footer: {
             Text(role == .villageMember
                  ? "Use the stepper on your row to assign PTO hours to the parent, up to \(MemberBalanceRow.maxHoursGiven.hoursText)."
-                 : "Village members assign PTO hours here. Hours are used up when a member accepts a request.")
+                 : "Hours are deducted from your balance when a member accepts your request.")
         }
     }
 

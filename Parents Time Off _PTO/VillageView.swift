@@ -17,6 +17,11 @@ struct VillageView: View {
     @State private var newPhone = ""
     @State private var memberBeingEdited: VillageMember?
     @State private var skippedContacts: [String] = []
+    @FocusState private var focusedField: Field?
+
+    private enum Field {
+        case name, email, phone
+    }
 
     /// A person needs a name plus a valid email or phone number to join the village.
     private var canAdd: Bool {
@@ -58,25 +63,28 @@ struct VillageView: View {
                     .deleteDisabled(role != .parent)
 
                     if role == .parent {
+                        // Add people straight from the phone's contacts.
+                        ChooseFromContactsButton(onPick: addContacts)
+
                         VStack(alignment: .leading) {
-                            TextField("Name", text: $newName)
-                            TextField("Email", text: $newEmail)
+                            TextField("Enter name", text: $newName)
+                                .focused($focusedField, equals: .name)
+                            TextField("Enter email", text: $newEmail)
                                 .textContentType(.emailAddress)
                                 .keyboardType(.emailAddress)
                                 .textInputAutocapitalization(.never)
                                 .autocorrectionDisabled()
-                            TextField("Phone", text: $newPhone)
+                                .focused($focusedField, equals: .email)
+                            TextField("Enter phone", text: $newPhone)
                                 .textContentType(.telephoneNumber)
                                 .keyboardType(.phonePad)
+                                .focused($focusedField, equals: .phone)
                             Text("Add an email or phone number so they can join your village.")
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                             Button("Add Person", systemImage: "plus.circle.fill", action: addMember)
                                 .disabled(!canAdd)
                         }
-
-                        // Add people straight from the phone's contacts.
-                        ChooseFromContactsButton(onPick: addContacts)
                     }
                 } footer: {
                     Text(role == .parent
@@ -86,6 +94,14 @@ struct VillageView: View {
             }
             .brandTabBackground()
             .navigationTitle("Village")
+            .scrollDismissesKeyboard(.interactively)
+            // The phone pad has no Return key, so give it a way to close.
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { focusedField = nil }
+                }
+            }
             .sheet(item: $memberBeingEdited) { member in
                 MemberContactEditor(member: member)
             }
@@ -150,6 +166,7 @@ struct VillageView: View {
         newName = ""
         newEmail = ""
         newPhone = ""
+        focusedField = nil
     }
 
     /// Adds the chosen contacts, skipping anyone already in the village. Contacts
@@ -170,6 +187,7 @@ struct VillageView: View {
             member.imageData = contact.imageData
         }
         skippedContacts = skipped
+        focusedField = nil
     }
 }
 

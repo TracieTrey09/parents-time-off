@@ -36,6 +36,7 @@ private struct ParentRequestsView: View {
     @State private var startDate = ParentRequestsView.nextHour()
     @State private var endDate = ParentRequestsView.nextHour().addingTimeInterval(3600)
     @State private var requestBeingEdited: CareRequest?
+    @FocusState private var isTyping: Bool
 
     /// Requests only go to village members who haven't deactivated.
     private var activeVillage: [VillageMember] {
@@ -100,6 +101,14 @@ private struct ParentRequestsView: View {
             }
             .brandTabBackground()
             .navigationTitle("PTO Requests")
+            .scrollDismissesKeyboard(.interactively)
+            // Notes is multi-line, so Return can't close the keyboard.
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { isTyping = false }
+                }
+            }
             .sheet(isPresented: Binding(
                 get: { requestBeingEdited != nil },
                 set: { if !$0 { requestBeingEdited = nil } }
@@ -116,8 +125,10 @@ private struct ParentRequestsView: View {
     private var newRequestCard: some View {
         Section("New PTO Request") {
             TextField("Name", text: $name)
+                .focused($isTyping)
             TextField("Notes", text: $notes, axis: .vertical)
                 .lineLimit(3...6)
+                .focused($isTyping)
 
             DatePicker(
                 "Starts",
@@ -229,6 +240,7 @@ private struct ParentRequestsView: View {
     }
 
     private func resetForm() {
+        isTyping = false
         name = ""
         notes = ""
         startDate = Self.nextHour()
@@ -378,6 +390,7 @@ private struct RequestEditorView: View {
     @State private var notes: String
     @State private var startDate: Date
     @State private var endDate: Date
+    @FocusState private var isTyping: Bool
 
     init(request: CareRequest) {
         self.request = request
@@ -405,8 +418,10 @@ private struct RequestEditorView: View {
             Form {
                 Section {
                     TextField("Name", text: $name)
+                        .focused($isTyping)
                     TextField("Notes", text: $notes, axis: .vertical)
                         .lineLimit(3...6)
+                        .focused($isTyping)
                 }
 
                 Section {
@@ -436,7 +451,12 @@ private struct RequestEditorView: View {
             }
             .brandTabBackground()
             .navigationTitle("Edit Request")
+            .scrollDismissesKeyboard(.interactively)
             .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { isTyping = false }
+                }
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
