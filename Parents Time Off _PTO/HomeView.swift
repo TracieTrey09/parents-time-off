@@ -11,23 +11,15 @@ private enum CalendarMode: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
-/// Home tab: a month calendar with the selected day's events listed below, or an
-/// agenda of everything coming up.
+/// Home tab: a month calendar with the selected day's accepted PTO requests listed
+/// below, or an agenda of everything coming up.
 struct HomeView: View {
-    @Environment(\.managedObjectContext) private var context
-    // Title breaks ties so events starting at the same time keep a stable order.
-    @FetchRequest(sortDescriptors: [
-        NSSortDescriptor(key: "startDate", ascending: true),
-        NSSortDescriptor(key: "title", ascending: true)
-    ]) private var events: FetchedResults<CalendarEvent>
-
     @FetchRequest(sortDescriptors: [
         NSSortDescriptor(key: "startDate", ascending: true)
     ]) private var requests: FetchedResults<CareRequest>
 
     @State private var selectedDate = Date()
     @State private var mode: CalendarMode = .month
-    @State private var editorTarget: EditorTarget?
     @State private var calendarMessage: String?
 
     @Environment(\.isDemo) private var isDemo
@@ -70,33 +62,21 @@ struct HomeView: View {
         acceptedRequests.filter { calendar.isDate($0.startDate, inSameDayAs: selectedDate) }
     }
 
-    /// Events that fall on the selected day, in start-time order.
-    private var eventsForSelectedDate: [CalendarEvent] {
-        events.filter { calendar.isDate($0.startDate, inSameDayAs: selectedDate) }
-    }
-
-    /// Days with an event or an accepted request, for the dots on the month view.
-    private var eventDays: Set<Date> {
-        Set(events.map { calendar.startOfDay(for: $0.startDate) })
-    }
-
+    /// Days with an accepted request, for the dots on the month view.
     private var requestDays: Set<Date> {
         Set(acceptedRequests.map { calendar.startOfDay(for: $0.startDate) })
     }
 
-    /// Everything from today on, grouped by day, for the agenda.
-    private var agendaDays: [(day: Date, events: [CalendarEvent], requests: [CareRequest])] {
+    /// Accepted requests from today on, grouped by day, for the agenda.
+    private var agendaDays: [(day: Date, requests: [CareRequest])] {
         let today = calendar.startOfDay(for: .now)
-        let upcomingEvents = events.filter { calendar.startOfDay(for: $0.startDate) >= today }
         let upcomingRequests = acceptedRequests.filter { calendar.startOfDay(for: $0.startDate) >= today }
 
-        let days = Set(upcomingEvents.map { calendar.startOfDay(for: $0.startDate) })
-            .union(upcomingRequests.map { calendar.startOfDay(for: $0.startDate) })
+        let days = Set(upcomingRequests.map { calendar.startOfDay(for: $0.startDate) })
 
         return days.sorted().map { day in
             (
                 day,
-                upcomingEvents.filter { calendar.isDate($0.startDate, inSameDayAs: day) },
                 upcomingRequests.filter { calendar.isDate($0.startDate, inSameDayAs: day) }
             )
         }
@@ -133,22 +113,6 @@ struct HomeView: View {
                 guard !isDemo else { return }
                 NotificationManager.shared.syncReminders(reminderInfos)
             }
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    Button("Add Event", systemImage: "plus") {
-                        editorTarget = .new
-                    }
-                }
-            }
-            // One sheet handles both adding and editing.
-            .sheet(item: $editorTarget) { target in
-                switch target {
-                case .new:
-                    EventEditorView(event: nil, defaultDate: selectedDate)
-                case .existing(let event):
-                    EventEditorView(event: event, defaultDate: selectedDate)
-                }
-            }
             .alert(
                 "Calendar",
                 isPresented: Binding(
@@ -171,22 +135,21 @@ struct HomeView: View {
         Section {
             MonthCalendarView(
                 selectedDate: $selectedDate,
-                eventDays: eventDays,
                 requestDays: requestDays
             )
         }
 
-        // The selected day's events and accepted requests.
+        // The selected day's accepted requests.
         Section(selectedDate.formatted(date: .complete, time: .omitted)) {
-            if eventsForSelectedDate.isEmpty && acceptedRequestsForSelectedDate.isEmpty {
+            if acceptedRequestsForSelectedDate.isEmpty {
                 // Compact on purpose: the full-size ContentUnavailableView is too
                 // tall to fit under the month calendar and slides behind the tab bar.
-                Label("No events. Tap + to add one on this day.", systemImage: "calendar")
+                Label("No PTO on this day.", systemImage: "calendar")
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.vertical, 8)
             } else {
-                rows(events: eventsForSelectedDate, requests: acceptedRequestsForSelectedDate)
+                rows(requests: acceptedRequestsForSelectedDate)
             }
         }
     }
@@ -200,13 +163,13 @@ struct HomeView: View {
                 ContentUnavailableView(
                     "Nothing Coming Up",
                     systemImage: "calendar",
-                    description: Text("Events you add and PTO requests that get accepted will show up here.")
+                    description: Text("PTO requests that get accepted will show up here.")
                 )
             }
         } else {
             ForEach(agendaDays, id: \.day) { entry in
                 Section(agendaTitle(for: entry.day)) {
-                    rows(events: entry.events, requests: entry.requests)
+                    rows(requests: entry.requests)
                 }
             }
         }
@@ -221,35 +184,10 @@ struct HomeView: View {
 
     // MARK: - Rows
 
-    /// A day's events, then its accepted requests. Swipe right (or press and
-    /// hold) to add one to the Calendar app; swipe left to delete an event.
+    /// A day's accepted requests. Swipe right (or press and hold) to add one to
+    /// the Calendar app.
     @ViewBuilder
-    private func rows(events: [CalendarEvent], requests: [CareRequest]) -> some View {
-        ForEach(events, id: \.objectID) { event in
-            Button {
-                editorTarget = .existing(event)
-            } label: {
-                EventRow(event: event)
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint("Opens the event to edit")
-            .modifier(AddToCalendarActions {
-                addToCalendar(
-                    key: event.objectID.uriRepresentation().absoluteString,
-                    title: event.title,
-                    notes: event.notes,
-                    start: event.startDate,
-                    end: event.endDate,
-                    isAllDay: event.isAllDay
-                )
-            })
-        }
-        .onDelete { offsets in
-            for index in offsets {
-                context.delete(events[index])
-            }
-        }
-
+    private func rows(requests: [CareRequest]) -> some View {
         // Village requests show up here once someone accepts.
         ForEach(requests, id: \.objectID) { request in
             AcceptedRequestRow(request: request)
@@ -327,74 +265,6 @@ private struct AddToCalendarActions: ViewModifier {
     }
 }
 
-/// What the editor sheet is showing: a blank new event or an existing one.
-private enum EditorTarget: Identifiable {
-    case new
-    case existing(CalendarEvent)
-
-    // Hashable ID per event so each event maps to exactly one sheet identity.
-    var id: AnyHashable {
-        switch self {
-        case .new: AnyHashable("new")
-        case .existing(let event): AnyHashable(event.objectID)
-        }
-    }
-}
-
-// MARK: - Event Row
-
-private struct EventRow: View {
-    @ObservedObject var event: CalendarEvent
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(event.title)
-                .font(.headline)
-
-            Text(timeDescription)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-
-            if !event.notes.isEmpty {
-                Text(event.notes)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-            }
-
-            if !event.attendees.isEmpty {
-                Label(rsvpSummary, systemImage: "person.2")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(.rect)
-        // Read the row as a single element, e.g. "Lunch, 12:00 PM to 1:00 PM".
-        .accessibilityElement(children: .combine)
-    }
-
-    /// e.g. "2 accepted · 1 declined · 1 pending"
-    private var rsvpSummary: String {
-        let attendees = event.attendees
-        return RSVPStatus.allCases
-            .compactMap { status in
-                let count = attendees.filter { $0.status == status }.count
-                return count > 0 ? "\(count) \(status.label.lowercased())" : nil
-            }
-            .joined(separator: " · ")
-    }
-
-    private var timeDescription: String {
-        if event.isAllDay {
-            return "All day"
-        }
-        let start = event.startDate.formatted(date: .omitted, time: .shortened)
-        let end = event.endDate.formatted(date: .omitted, time: .shortened)
-        return "\(start) – \(end)"
-    }
-}
-
 // MARK: - Accepted Request Row
 
 /// A village request on the calendar, with who accepted it.
@@ -423,179 +293,6 @@ private struct AcceptedRequestRow: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
-    }
-}
-
-// MARK: - Add / Edit Sheet
-
-/// Form for creating a new event, or editing and deleting an existing one.
-struct EventEditorView: View {
-    @Environment(\.managedObjectContext) private var context
-    @Environment(\.dismiss) private var dismiss
-
-    /// The event being edited, or nil when adding a new one.
-    let event: CalendarEvent?
-
-    @State private var title: String
-    @State private var notes: String
-    @State private var startDate: Date
-    @State private var endDate: Date
-    @State private var isAllDay: Bool
-    @State private var attendees: [Attendee]
-    @State private var newAttendeeName = ""
-    @State private var showDeleteConfirmation = false
-
-    init(event: CalendarEvent?, defaultDate: Date) {
-        self.event = event
-
-        // New events default to the selected day, starting at the next hour.
-        let defaultStart = Calendar.current.date(
-            bySettingHour: Calendar.current.component(.hour, from: .now) + 1,
-            minute: 0,
-            second: 0,
-            of: defaultDate
-        ) ?? defaultDate
-
-        _title = State(initialValue: event?.title ?? "")
-        _notes = State(initialValue: event?.notes ?? "")
-        _startDate = State(initialValue: event?.startDate ?? defaultStart)
-        _endDate = State(initialValue: event?.endDate ?? defaultStart.addingTimeInterval(3600))
-        _isAllDay = State(initialValue: event?.isAllDay ?? false)
-        _attendees = State(initialValue: event?.attendees ?? [])
-    }
-
-    private var canSave: Bool {
-        !title.trimmingCharacters(in: .whitespaces).isEmpty
-    }
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    TextField("Title", text: $title)
-                    TextField("Notes", text: $notes, axis: .vertical)
-                        .lineLimit(3...6)
-                }
-
-                Section {
-                    Toggle("All-day", isOn: $isAllDay)
-
-                    DatePicker(
-                        "Starts",
-                        selection: $startDate,
-                        displayedComponents: isAllDay ? .date : [.date, .hourAndMinute]
-                    )
-                    DatePicker(
-                        "Ends",
-                        selection: $endDate,
-                        in: startDate...,
-                        displayedComponents: isAllDay ? .date : [.date, .hourAndMinute]
-                    )
-                }
-
-                // Invitees, each with an accept / decline response.
-                Section("Attendees") {
-                    ForEach($attendees) { $attendee in
-                        // Only one attendee can hold "Accepted" per event, so Accept is
-                        // locked for everyone else until the current acceptor clears it.
-                        AttendeeRow(
-                            name: attendee.name,
-                            status: attendee.status,
-                            canAccept: !attendees.contains {
-                                $0.status == .accepted && $0.id != attendee.id
-                            },
-                            setStatus: { attendee.status = $0 }
-                        )
-                    }
-                    .onDelete { attendees.remove(atOffsets: $0) }
-
-                    HStack {
-                        TextField("Add attendee", text: $newAttendeeName)
-                            .onSubmit(addAttendee)
-                        Button("Add", systemImage: "plus.circle.fill", action: addAttendee)
-                            .labelStyle(.iconOnly)
-                            .disabled(newAttendeeName.trimmingCharacters(in: .whitespaces).isEmpty)
-                    }
-                }
-
-                // Delete only makes sense for an existing event.
-                if event != nil {
-                    Section {
-                        Button("Delete Event", role: .destructive) {
-                            showDeleteConfirmation = true
-                        }
-                    }
-                }
-            }
-            .brandTabBackground()
-            .navigationTitle(event == nil ? "New Event" : "Edit Event")
-            .navigationBarTitleDisplayModeInline()
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save", action: save)
-                        .fontWeight(.semibold)
-                        .foregroundStyle(Color.primary)
-                        .disabled(!canSave)
-                }
-            }
-            // Keep the end date from falling before the start date.
-            .onChange(of: startDate) { _, newStart in
-                if endDate < newStart {
-                    endDate = newStart.addingTimeInterval(3600)
-                }
-            }
-            // An alert rather than a confirmation dialog, so Cancel is always shown.
-            .alert(
-                "Delete this event?",
-                isPresented: $showDeleteConfirmation
-            ) {
-                Button("Delete Event", role: .destructive, action: delete)
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("This removes the event from the calendar.")
-            }
-        }
-    }
-
-    private func addAttendee() {
-        let name = newAttendeeName.trimmingCharacters(in: .whitespaces)
-        guard !name.isEmpty else { return }
-        attendees.append(Attendee(name: name))
-        newAttendeeName = ""
-    }
-
-    private func save() {
-        let trimmedTitle = title.trimmingCharacters(in: .whitespaces)
-
-        if let event {
-            event.title = trimmedTitle
-            event.notes = notes
-            event.startDate = startDate
-            event.endDate = endDate
-            event.isAllDay = isAllDay
-            event.attendees = attendees
-        } else {
-            CalendarEvent.create(
-                in: context,
-                title: trimmedTitle,
-                notes: notes,
-                startDate: startDate,
-                endDate: endDate,
-                isAllDay: isAllDay,
-                attendees: attendees
-            )
-        }
-        dismiss()
-    }
-
-    private func delete() {
-        if let event {
-            context.delete(event)
-        }
-        dismiss()
     }
 }
 
@@ -652,19 +349,6 @@ struct AttendeeRow: View {
         case .accepted: Color.brandTealText
         case .declined: .red
         }
-    }
-}
-
-// MARK: - Platform helper
-
-private extension View {
-    /// Inline navigation titles are iOS-only; this is a no-op on macOS.
-    func navigationBarTitleDisplayModeInline() -> some View {
-        #if os(iOS)
-        navigationBarTitleDisplayMode(.inline)
-        #else
-        self
-        #endif
     }
 }
 

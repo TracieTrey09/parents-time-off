@@ -1,12 +1,9 @@
 import SwiftUI
 
-/// A month calendar that marks days with something on them: a blue dot for
-/// calendar events and a green dot for accepted PTO requests. The standard date
-/// picker can't show markers, so this draws its own grid.
+/// A month calendar that marks days that have an accepted PTO request on them.
+/// The standard date picker can't show markers, so this draws its own grid.
 struct MonthCalendarView: View {
     @Binding var selectedDate: Date
-    /// Days (as start-of-day dates) that have at least one event.
-    let eventDays: Set<Date>
     /// Days that have at least one accepted request.
     let requestDays: Set<Date>
 
@@ -19,9 +16,8 @@ struct MonthCalendarView: View {
     private let calendar = Calendar.current
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 0), count: 7)
 
-    init(selectedDate: Binding<Date>, eventDays: Set<Date>, requestDays: Set<Date>) {
+    init(selectedDate: Binding<Date>, requestDays: Set<Date>) {
         _selectedDate = selectedDate
-        self.eventDays = eventDays
         self.requestDays = requestDays
         _displayedMonth = State(initialValue: selectedDate.wrappedValue)
     }
@@ -124,9 +120,6 @@ struct MonthCalendarView: View {
     }
 
     @ViewBuilder private var legendItems: some View {
-        Label("Event", systemImage: "circle.fill")
-            .foregroundStyle(.secondary)
-            .labelStyle(LegendLabelStyle(color: .brandTeal))
         Label("Accepted request", systemImage: "circle.fill")
             .foregroundStyle(.secondary)
             .labelStyle(LegendLabelStyle(color: .brandOrange))
@@ -138,7 +131,6 @@ struct MonthCalendarView: View {
         let isSelected = calendar.isDate(day, inSameDayAs: selectedDate)
         let isToday = calendar.isDateInToday(day)
         let dayStart = calendar.startOfDay(for: day)
-        let hasEvent = eventDays.contains(dayStart)
         let hasRequest = requestDays.contains(dayStart)
 
         return Button {
@@ -156,11 +148,8 @@ struct MonthCalendarView: View {
                         }
                     }
 
-                // One dot per kind of thing on this day.
+                // A dot when this day has an accepted request.
                 HStack(spacing: 3) {
-                    if hasEvent {
-                        Circle().fill(Color.brandTeal).frame(width: 5, height: 5)
-                    }
                     if hasRequest {
                         Circle().fill(Color.brandOrange).frame(width: 5, height: 5)
                     }
@@ -172,13 +161,12 @@ struct MonthCalendarView: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(accessibilityLabel(for: day, hasEvent: hasEvent, hasRequest: hasRequest))
+        .accessibilityLabel(accessibilityLabel(for: day, hasRequest: hasRequest))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
-    private func accessibilityLabel(for day: Date, hasEvent: Bool, hasRequest: Bool) -> String {
+    private func accessibilityLabel(for day: Date, hasRequest: Bool) -> String {
         var label = day.formatted(.dateTime.weekday(.wide).month(.wide).day())
-        if hasEvent { label += ", has events" }
         if hasRequest { label += ", has an accepted request" }
         return label
     }
@@ -234,7 +222,6 @@ private struct LegendLabelStyle: LabelStyle {
     @Previewable @State var date = Date()
     MonthCalendarView(
         selectedDate: $date,
-        eventDays: [Calendar.current.startOfDay(for: .now)],
         requestDays: [Calendar.current.startOfDay(for: .now)]
     )
     .padding()
@@ -244,7 +231,6 @@ private struct LegendLabelStyle: LabelStyle {
     @Previewable @State var date = Date()
     MonthCalendarView(
         selectedDate: $date,
-        eventDays: [Calendar.current.startOfDay(for: .now)],
         requestDays: [Calendar.current.startOfDay(for: .now)]
     )
     .padding()

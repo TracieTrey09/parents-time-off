@@ -28,16 +28,6 @@ enum DemoData {
         let priya = VillageMember.create(in: context, name: "Priya")
         priya.hoursGiven = 6
 
-        CalendarEvent.create(
-            in: context,
-            title: "Parent-teacher conference",
-            notes: "Bring the report card.",
-            startDate: time(dayOffset: 0, hour: 15),
-            endDate: time(dayOffset: 0, hour: 16),
-            isAllDay: false,
-            attendees: [Attendee(name: memberName)]
-        )
-
         // Accepted by Maria, so it shows on the calendar and uses her hours.
         let dateNight = CareRequest.create(
             in: context,

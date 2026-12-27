@@ -29,8 +29,6 @@ private struct ParentRequestsView: View {
     private var requests: FetchedResults<CareRequest>
     @FetchRequest(sortDescriptors: [])
     private var parentProfiles: FetchedResults<ParentProfile>
-    @FetchRequest(sortDescriptors: [])
-    private var events: FetchedResults<CalendarEvent>
     private let dataChanges = DataChanges.shared
 
     @State private var name = ""
@@ -73,13 +71,12 @@ private struct ParentRequestsView: View {
         activeVillage.map { max(0, $0.availableHours(in: requests)) }.max() ?? 0
     }
 
-    /// Other requests and calendar events that run at the same time as this one.
+    /// Other requests that run at the same time as this one.
     private var scheduleConflicts: [String] {
         ScheduleConflicts.names(
             start: startDate,
             end: endDate,
-            requests: Array(requests),
-            events: Array(events)
+            requests: Array(requests)
         )
     }
 
@@ -375,7 +372,6 @@ private struct SentRequestCard: View {
 private struct RequestEditorView: View {
     @Environment(\.dismiss) private var dismiss
     @FetchRequest(sortDescriptors: []) private var requests: FetchedResults<CareRequest>
-    @FetchRequest(sortDescriptors: []) private var events: FetchedResults<CalendarEvent>
     @ObservedObject var request: CareRequest
 
     @State private var name: String
@@ -395,13 +391,12 @@ private struct RequestEditorView: View {
         !name.trimmingCharacters(in: .whitespaces).isEmpty
     }
 
-    /// Other requests and calendar events at the same time as the edited request.
+    /// Other requests at the same time as the edited request.
     private var scheduleConflicts: [String] {
         ScheduleConflicts.names(
             start: startDate,
             end: endDate,
-            requests: requests.filter { $0.objectID != request.objectID },
-            events: Array(events)
+            requests: requests.filter { $0.objectID != request.objectID }
         )
     }
 
@@ -675,21 +670,16 @@ private struct IncomingRequestCard: View {
 
 /// Finds what already runs at a given time, so people can be warned about clashes.
 private enum ScheduleConflicts {
-    /// Quoted names of the active requests and calendar events that overlap the
-    /// time range, at most three.
+    /// Quoted names of the active requests that overlap the time range, at most three.
     static func names(
         start: Date,
         end: Date,
-        requests: [CareRequest],
-        events: [CalendarEvent]
+        requests: [CareRequest]
     ) -> [String] {
         let requestNames = requests
             .filter { $0.isActive && $0.overlaps(start: start, end: end) }
             .map { "\"\($0.name)\"" }
-        let eventNames = events
-            .filter { $0.overlaps(start: start, end: end) }
-            .map { "\"\($0.title)\"" }
-        return Array((requestNames + eventNames).prefix(3))
+        return Array(requestNames.prefix(3))
     }
 }
 
